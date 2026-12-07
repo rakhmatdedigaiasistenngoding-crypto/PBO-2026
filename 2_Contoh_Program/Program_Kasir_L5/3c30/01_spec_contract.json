@@ -1,0 +1,113 @@
+{
+  "_metadata": {
+    "schema_version": "L5-spec-v2.0",
+    "dibuat_oleh": "Coordinator / Architect",
+    "tanggal_dibuat": "2026-12-07",
+    "status": "APPROVED & VERIFIED (9 Bahasa Lulus)",
+    "proyek": "PBO 2026 — Studi Kasus Kasir Warung Makmur Jaya",
+    "root_proyek": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\"
+  },
+
+  "versi": "3c30",
+  "topik": "Polimorfisme Lanjut — instanceof & Safe Downcasting (Detail Struk Subclass & Redeem Poin Member)",
+  "bahasa_implementasi": {
+    "contoh_dosen": ["C++", "Java", "Python", "JavaScript", "TypeScript", "PHP", "C#", "Kotlin", "Dart"],
+    "pengumpulan_mahasiswa": ["Java"],
+    "catatan": "Sesuai AGENTS.md Rule 23 — Seri 3+ mahasiswa mengumpulkan Java saja ke branch versi-3c30"
+  },
+
+  "fokus_pembelajaran": [
+    "Pemeriksaan tipe runtime dengan instanceof (is / isinstance / dynamic_cast) sebelum melakukan safe downcasting agar bebas ClassCastException",
+    "Downcasting Barang -> BarangKonsumsi / BarangRumahTangga via Transaksi.formatInfoKhususSubclass(Barang) untuk mencetak [Info Konsumsi | Exp: ...] dan [Info Rumah Tangga | Kemasan: ...]",
+    "Downcasting Pelanggan -> PelangganMember pada Kasir & Transaksi untuk penukaran poin langsung (PelangganMember.redeemPoin(int), min 1000 poin, 1 poin = Rp 1)",
+    "Perolehan poin baru tetap dihitung dari hitungTotalAkhir() setelah potongan redeem poin",
+    "Mempertahankan seluruh constructor/method overloading (3c10) dan @Override dynamic dispatch (3c20)"
+  ],
+
+  "data_contoh_dosen": {
+    "prefix_transaksi": "TRX261201-",
+    "tanggal_referensi_shift": "01-12-2026",
+    "waktu_transaksi_tetap": "01/12/2026 11:00 WIB",
+    "watermark_default": {
+      "pengembang": "Rakhmat Dedi G",
+      "nama_mahasiswa": "Budi Santoso",
+      "npm_mahasiswa": "22081010099",
+      "kelas_mahasiswa": "IF-26-PBO",
+      "versi": "Versi 3c30"
+    },
+    "etalase_4_barang": [
+      {
+        "no": 1,
+        "kode": "BRG10",
+        "nama": "Sirup Marjan Boudoin Cocopandan 460 ml",
+        "kategori": "Minuman",
+        "subclass": "BarangKonsumsi",
+        "harga_normal": 22000,
+        "harga_jual": 17600,
+        "stok": 25,
+        "info": "12-12-2026",
+        "status_jual": "DISKON 20%"
+      },
+      {
+        "no": 2,
+        "kode": "BRG19",
+        "nama": "Cairan Pencuci Piring Jeruk Nipis 750 ml",
+        "kategori": "Perlengkapan Rumah",
+        "subclass": "BarangRumahTangga",
+        "harga_normal": 14000,
+        "harga_jual": 11900,
+        "stok": 45,
+        "info": "RUSAK_RINGAN",
+        "status_jual": "DISKON 15%"
+      },
+      {
+        "no": 3,
+        "kode": "BRG04",
+        "nama": "Tepung Terigu Serbaguna 1 kg",
+        "kategori": "Sembako",
+        "subclass": "BarangKonsumsi",
+        "harga_normal": 12000,
+        "harga_jual": 12000,
+        "stok": 40,
+        "info": "20-09-2027",
+        "status_jual": "LAYAK"
+      },
+      {
+        "no": 4,
+        "kode": "BRG18",
+        "nama": "Deterjen Bubuk Konsentrat 800 g",
+        "kategori": "Perlengkapan Rumah",
+        "subclass": "BarangRumahTangga",
+        "harga_normal": 19500,
+        "harga_jual": 19500,
+        "stok": 30,
+        "info": "RUSAK_BERAT",
+        "status_jual": "TIDAK LAYAK"
+      }
+    ],
+    "daftar_pelanggan": [
+      { "no": 1, "id": "PLG-01", "nama": "Ibu Sari", "tipe": "Reguler", "no_member": "-", "poin_awal": 0 },
+      { "no": 2, "id": "PLG-02", "nama": "Pak Andi", "tipe": "Member", "no_member": "MBR-2026-01", "poin_awal": 1200 },
+      { "no": 3, "id": "PLG-03", "nama": "Mba Rina", "tipe": "Member", "no_member": "MBR-2026-02", "poin_awal": 0 }
+    ]
+  },
+
+  "kontrak_downcasting": {
+    "PelangganMember": {
+      "MIN_REDEEM_POIN": 1000,
+      "redeemPoin": "jika jumlahPoin >= 1000 && jumlahPoin <= poin && jumlahPoin > 0 -> poin -= jumlahPoin, return jumlahPoin; selainnya return 0"
+    },
+    "Transaksi": {
+      "formatInfoKhususSubclass": "BarangKonsumsi -> '[Info Konsumsi | Exp: <tgl>]'; BarangRumahTangga -> '[Info Rumah Tangga | Kemasan: <kondisi>]'; fallback -> '[Info Umum]'",
+      "terapkanRedeemPoin": "cek instanceof PelangganMember -> downcast -> panggil redeemPoin jika <= hitungTotalAkhir(), update poinDitukar & potonganPoin",
+      "hitungTotalAkhir": "Math.max(0, hitungTotalTagihan() - potonganPoin)"
+    }
+  },
+
+  "missing_code_mahasiswa": [
+    "TGS-3C30-01: Tambah atribut satuan_<NPM> pada Barang + ekspansi etalase menjadi 10 barang acak dari Master BRG01-BRG20",
+    "TGS-3C30-02: Buat method tampilkanRingkasanAudit_<NPM>() di Kasir memakai instanceof + downcasting",
+    "TGS-3C30-03: Panggil tampilkanRingkasanAudit_<NPM>() di dalam tampilkanRekapitulasiShift()",
+    "TGS-3C30-04: Watermarking biodata mahasiswa & verifikasi skenario downcasting"
+  ]
+}

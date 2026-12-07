@@ -1,0 +1,946 @@
+/**
+ * ============================================================================
+ * PROGRAM KASIR TOKO RETAIL WARUNG MAKMUR JAYA - VERSI 3c20 (KOTLIN)
+ * ============================================================================
+ * Nama Program  : Program_Kasir_3c20.kt
+ * Versi Program : Versi 3c20 (Polimorfisme Dinamis: open/override & Dynamic Dispatch)
+ *
+ * Deskripsi & Evolusi dari Versi 3c10 ke Versi 3c20:
+ * Pada Versi 3c20 ini, fokus berpindah dari Overloading (statis) ke
+ * Polimorfisme Dinamis (`open fun` + `override fun` & Dynamic Method Dispatch saat runtime):
+ * 1. Kontrak Polimorfik pada Superclass `Barang`:
+ *    - `open fun isLayakJual()`     : aturan dasar (stok > 0).
+ *    - `open fun hitungHargaJual()` : aturan dasar (mengembalikan harga normal).
+ * 2. Override pada `BarangKonsumsi` (referensi tanggal shift: 01-12-2026):
+ *    - Jika sudah lewat kedaluwarsa (`sisaHari < 0`), `isLayakJual()` = false.
+ *    - Jika mendekati kedaluwarsa (`0 <= sisaHari <= 14`), `hitungHargaJual()`
+ *      memberi diskon obral cepat 20% (`(harga * 80) / 100`).
+ * 3. Override pada `BarangRumahTangga`:
+ *    - Jika kemasan `RUSAK_BERAT`, `isLayakJual()` = false.
+ *    - Jika kemasan `RUSAK_RINGAN`, `hitungHargaJual()` memberi diskon 15%
+ *      (`(harga * 85) / 100`).
+ * 4. Pemanggilan Polimorfik tanpa `is` / `instanceof`:
+ *    - `ItemBelanja.hitungSubtotal()` memanggil `barang.hitungHargaJual()`.
+ *    - `Transaksi.tambahItem()` memanggil `barang.isLayakJual()`.
+ * 5. Katalog Master Dosen (4 Produk Uji Skenario Lengkap):
+ *    - BRG01 : Beras Ramos Pandan Wangi 5 kg      (BarangKonsumsi, LAYAK, Rp 68.000)
+ *    - BRG05 : Telur Ayam Broiler Negeri 1 kg     (BarangKonsumsi, DISKON 20%, Rp 22.400)
+ *    - BRG16 : Sampo Rambut Anti Ketombe 160 ml   (BarangRumahTangga, DISKON 15%, Rp 20.400)
+ *    - BRG09 : Air Mineral Galon 19 L             (BarangKonsumsi, TIDAK LAYAK / Expired)
+ *
+ * Komparasi Singkat dengan C++ / Java:
+ * - Di Java semua method non-final otomatis bisa di-override, sedangkan di Kotlin
+ *   method bersifat `final` secara default (effective design dari Effective Java).
+ *   Oleh karena itu, superclass wajib menandai `open fun` (setara `virtual` di C++)
+ *   dan subclass wajib memakai modifier `override fun` (bukan sekadar anotasi).
+ * - `@JvmField` pada atribut `protected` menjaga kompatibilitas akses field JVM.
+ *
+ * Standar Penamaan Internasional (Kotlin Coding Conventions - JetBrains):
+ * - Class : PascalCase (`BarangKonsumsi`, `BarangRumahTangga`, `ItemBelanja`)
+ * - Function/Property : camelCase (`isLayakJual`, `hitungHargaJual`, `getLabelStatusJual`)
+ * - Konstanta : UPPER_SNAKE_CASE (`RUPIAH_PER_POIN`, `TANGGAL_REFERENSI`)
+ * ============================================================================
+ */
+
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.OutputStreamWriter
+import java.io.PrintWriter
+import java.nio.charset.StandardCharsets
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+import java.util.Scanner
+import kotlin.math.max
+
+// ============================================================================
+// HIERARKI 1: BARANG -> BARANGKONSUMSI & BARANGRUMAHTANGGA (DYNAMIC DISPATCH)
+// ============================================================================
+
+open class Barang(
+    @JvmField protected var kode: String,
+    @JvmField protected var nama: String,
+    @JvmField protected var kategori: String,
+    hargaAwal: Int,
+    stokAwal: Int
+) {
+    // @JvmField agar bytecode JVM mengekspos field protected langsung ke subclass (konsisten dengan Java/C++)
+    @JvmField protected var harga: Int = max(0, hargaAwal)
+    @JvmField protected var stok: Int = max(0, stokAwal)
+
+    companion object {
+        fun formatRupiah(nominal: Long): String {
+            if (nominal == 0L) return "0"
+            val negatif = nominal < 0L
+            val teksAngka = (if (negatif) -nominal else nominal).toString()
+            val hasilTerbalik = StringBuilder()
+            var penghitungDigit = 0
+
+            for (i in teksAngka.length - 1 downTo 0) {
+                hasilTerbalik.append(teksAngka[i])
+                penghitungDigit++
+                if (penghitungDigit % 3 == 0 && i > 0) {
+                    hasilTerbalik.append('.')
+                }
+            }
+            val hasil = hasilTerbalik.reverse().toString()
+            return if (negatif) "-$hasil" else hasil
+        }
+    }
+
+    fun getKode(): String = kode
+    fun getNama(): String = nama
+    fun getKategori(): String = kategori
+    fun getHarga(): Int = harga
+    fun getStok(): Int = stok
+
+    fun setStok(stokBaru: Int) {
+        if (stokBaru >= 0) {
+            stok = stokBaru
+        }
+    }
+
+    fun isStokCukup(kuantitas: Int): Boolean = kuantitas > 0 && kuantitas <= stok
+
+    fun kurangiStok(kuantitas: Int) {
+        if (isStokCukup(kuantitas)) {
+            stok -= kuantitas
+        }
+    }
+
+    // KONTRAK POLIMORFIK #1: Apakah produk ini boleh dijual? (akan di-override subclass)
+    open fun isLayakJual(): Boolean = stok > 0
+
+    // KONTRAK POLIMORFIK #2: Berapa harga jual aktual produk ini? (akan di-override subclass)
+    open fun hitungHargaJual(): Int = harga
+
+    // KONTRAK POLIMORFIK #3: Label status penjualan pada tabel etalase
+    open fun getLabelStatusJual(): String = if (isLayakJual()) "LAYAK" else "TIDAK LAYAK"
+
+    open fun getJenisSubclass(): String = "Barang"
+
+    fun tampilkanBaris(noUrut: Int) {
+        println(
+            String.format(
+                Locale.ROOT,
+                "| %2d | %-6s | %-44s | %-17s | Rp %9s | %4d | %-11s |",
+                noUrut,
+                kode,
+                nama,
+                getJenisSubclass(),
+                formatRupiah(hitungHargaJual().toLong()),
+                stok,
+                getLabelStatusJual()
+            )
+        )
+    }
+
+    open fun tampilkanDetail() {
+        println("Kode            : $kode")
+        println("Nama            : $nama")
+        println("Kategori        : $kategori")
+        println(
+            "Harga Normal    : Rp ${formatRupiah(harga.toLong())}" +
+                " | Harga Jual: Rp ${formatRupiah(hitungHargaJual().toLong())}" +
+                " | Stok: $stok"
+        )
+    }
+}
+
+class BarangKonsumsi(
+    kode: String,
+    nama: String,
+    kategori: String,
+    harga: Int,
+    stok: Int,
+    private val tanggalKadaluarsa: String
+) : Barang(kode, nama, kategori, harga, stok) {
+
+    companion object {
+        // Tanggal referensi deterministik sesuai tanggal shift agar paritas 9 bahasa identik
+        val TANGGAL_REFERENSI: LocalDate = LocalDate.of(2026, 12, 1)
+    }
+
+    fun getTanggalKadaluarsa(): String = tanggalKadaluarsa
+
+    fun hitungSisaHari(): Long {
+        return try {
+            val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.ROOT)
+            val tglExp = LocalDate.parse(tanggalKadaluarsa, formatter)
+            ChronoUnit.DAYS.between(TANGGAL_REFERENSI, tglExp)
+        } catch (_: DateTimeParseException) {
+            Long.MAX_VALUE
+        }
+    }
+
+    fun isMendekatiKadaluarsa(sisaHariAmbang: Int): Boolean {
+        val sisa = hitungSisaHari()
+        return sisa in 0L..sisaHariAmbang.toLong()
+    }
+
+    // override POLIMORFIK: Tidak layak jual jika stok habis ATAU sudah lewat kadaluarsa (< 0 hari)
+    override fun isLayakJual(): Boolean = super.isLayakJual() && hitungSisaHari() >= 0L
+
+    // override POLIMORFIK: Diskon obral cepat 20% jika masih layak & sisa hari <= 14
+    override fun hitungHargaJual(): Int {
+        if (isLayakJual() && hitungSisaHari() <= 14L) {
+            return (harga * 80) / 100
+        }
+        return harga
+    }
+
+    override fun getLabelStatusJual(): String {
+        if (!isLayakJual()) {
+            return "TIDAK LAYAK"
+        }
+        if (hitungSisaHari() <= 14L) {
+            return "DISKON 20%"
+        }
+        return "LAYAK"
+    }
+
+    override fun getJenisSubclass(): String = "BarangKonsumsi"
+
+    override fun tampilkanDetail() {
+        println("[Konsumsi] $kode - $nama")
+        println(
+            "Harga Normal    : Rp ${formatRupiah(harga.toLong())}" +
+                " | Harga Jual: Rp ${formatRupiah(hitungHargaJual().toLong())}" +
+                " | Stok: $stok"
+        )
+        println("Tgl. Kadaluarsa : $tanggalKadaluarsa | Status Jual: ${getLabelStatusJual()}")
+        if (!isLayakJual()) {
+            println("[DITOLAK] Produk sudah melewati tanggal kedaluwarsa, dilarang dijual!")
+        } else if (isMendekatiKadaluarsa(14)) {
+            println("[PROMO] Mendekati kedaluwarsa (<= 14 hari): otomatis diskon 20%!")
+        }
+    }
+}
+
+class BarangRumahTangga(
+    kode: String,
+    nama: String,
+    kategori: String,
+    harga: Int,
+    stok: Int,
+    kondisiAwal: String
+) : Barang(kode, nama, kategori, harga, stok) {
+
+    private var kondisiKemasan: String = if (isKondisiValid(kondisiAwal)) kondisiAwal else "BAIK"
+
+    // Constructor Overload tetap dipertahankan dari 3c10
+    constructor(
+        kode: String,
+        nama: String,
+        kategori: String,
+        harga: Int,
+        stok: Int
+    ) : this(kode, nama, kategori, harga, stok, "BAIK")
+
+    companion object {
+        private fun isKondisiValid(kondisi: String): Boolean =
+            kondisi == "BAIK" || kondisi == "RUSAK_RINGAN" || kondisi == "RUSAK_BERAT"
+    }
+
+    fun getKondisiKemasan(): String = kondisiKemasan
+
+    fun setKondisiKemasan(kondisi: String) {
+        if (isKondisiValid(kondisi)) {
+            kondisiKemasan = kondisi
+        }
+    }
+
+    // override POLIMORFIK: Kemasan RUSAK_BERAT tidak layak dijual ke konsumen
+    override fun isLayakJual(): Boolean = super.isLayakJual() && kondisiKemasan != "RUSAK_BERAT"
+
+    // override POLIMORFIK: Kemasan RUSAK_RINGAN mendapat potongan harga 15%
+    override fun hitungHargaJual(): Int {
+        if (kondisiKemasan == "RUSAK_RINGAN") {
+            return (harga * 85) / 100
+        }
+        return harga
+    }
+
+    override fun getLabelStatusJual(): String {
+        if (!isLayakJual()) {
+            return "TIDAK LAYAK"
+        }
+        if (kondisiKemasan == "RUSAK_RINGAN") {
+            return "DISKON 15%"
+        }
+        return "LAYAK"
+    }
+
+    override fun getJenisSubclass(): String = "BarangRumahTangga"
+
+    override fun tampilkanDetail() {
+        println("[Rumah Tangga] $kode - $nama")
+        println(
+            "Harga Normal    : Rp ${formatRupiah(harga.toLong())}" +
+                " | Harga Jual: Rp ${formatRupiah(hitungHargaJual().toLong())}" +
+                " | Stok: $stok"
+        )
+        println("Kondisi Kemasan : $kondisiKemasan | Status Jual: ${getLabelStatusJual()}")
+        if (kondisiKemasan == "RUSAK_RINGAN") {
+            println("[PROMO] Kemasan rusak ringan: otomatis diskon 15%!")
+        } else if (kondisiKemasan == "RUSAK_BERAT") {
+            println("[DITOLAK] Kemasan rusak berat, dilarang dijual!")
+        }
+    }
+}
+
+// ============================================================================
+// HIERARKI 2: PELANGGAN -> PELANGGANREGULER & PELANGGANMEMBER
+// ============================================================================
+
+open class Pelanggan(
+    @JvmField protected var idPelanggan: String,
+    @JvmField protected var namaPelanggan: String
+) {
+    fun getIdPelanggan(): String = idPelanggan
+    fun getNamaPelanggan(): String = namaPelanggan
+
+    open fun getJenisPelanggan(): String = "Pelanggan"
+    open fun hitungPoinBaru(totalBelanja: Int): Int = 0
+    open fun prosesPoinBelanja(totalBelanja: Int): Int = 0
+    open fun getRingkasanStatus(): String = "$namaPelanggan [${getJenisPelanggan()}]"
+
+    open fun tampilkanInfo() {
+        println("$idPelanggan | $namaPelanggan | Tipe: ${getJenisPelanggan()}")
+    }
+}
+
+class PelangganReguler(
+    idPelanggan: String,
+    namaPelanggan: String
+) : Pelanggan(idPelanggan, namaPelanggan) {
+
+    override fun getJenisPelanggan(): String = "Reguler"
+    override fun hitungPoinBaru(totalBelanja: Int): Int = 0
+
+    override fun tampilkanInfo() {
+        println(
+            String.format(
+                Locale.ROOT,
+                "| %-8s | %-16s | %-10s | %-14s | %10s |",
+                idPelanggan, namaPelanggan, "Reguler", "-", "0 poin"
+            )
+        )
+    }
+}
+
+class PelangganMember(
+    idPelanggan: String,
+    namaPelanggan: String,
+    private val noMember: String,
+    poinAwal: Int
+) : Pelanggan(idPelanggan, namaPelanggan) {
+
+    private var poin: Int = max(0, poinAwal)
+
+    constructor(
+        idPelanggan: String,
+        namaPelanggan: String,
+        noMember: String
+    ) : this(idPelanggan, namaPelanggan, noMember, 0)
+
+    companion object {
+        const val RUPIAH_PER_POIN = 100
+        const val MIN_REDEEM_POIN = 1000
+    }
+
+    fun getNoMember(): String = noMember
+    fun getPoin(): Int = poin
+
+    override fun getJenisPelanggan(): String = "Member"
+    override fun hitungPoinBaru(totalBelanja: Int): Int = max(0, totalBelanja) / RUPIAH_PER_POIN
+
+    override fun prosesPoinBelanja(totalBelanja: Int): Int {
+        val poinBaru = hitungPoinBaru(totalBelanja)
+        poin += poinBaru
+        return poinBaru
+    }
+
+    override fun getRingkasanStatus(): String =
+        "$namaPelanggan [Member: $noMember | Saldo Poin: ${Barang.formatRupiah(poin.toLong())} poin]"
+
+    override fun tampilkanInfo() {
+        println(
+            String.format(
+                Locale.ROOT,
+                "| %-8s | %-16s | %-10s | %-14s | %5s poin |",
+                idPelanggan, namaPelanggan, "Member", noMember, Barang.formatRupiah(poin.toLong())
+            )
+        )
+    }
+}
+
+// ============================================================================
+// ITEMBELANJA & TRANSAKSI (DYNAMIC DISPATCH TANPA IS / INSTANCEOF)
+// ============================================================================
+
+class ItemBelanja(private val barang: Barang, kuantitasAwal: Int) {
+    private val kuantitas: Int = max(1, kuantitasAwal)
+
+    fun getBarang(): Barang = barang
+    fun getKuantitas(): Int = kuantitas
+
+    // Memanggil hitungHargaJual() secara polimorfik — otomatis terdiskon jika berlaku!
+    fun hitungSubtotal(): Int = barang.hitungHargaJual() * kuantitas
+
+    fun tampilkanBarisItem(noUrut: Int) {
+        println(
+            String.format(
+                Locale.ROOT,
+                "%d. %-42s x %3d @ Rp %7s = Rp %9s",
+                noUrut,
+                barang.getNama(),
+                kuantitas,
+                Barang.formatRupiah(barang.hitungHargaJual().toLong()),
+                Barang.formatRupiah(hitungSubtotal().toLong())
+            )
+        )
+    }
+}
+
+class Transaksi(private val noTransaksi: String, private val pelanggan: Pelanggan) {
+    companion object {
+        private const val NAMA_PENGEMBANG = "Rakhmat Dedi G"
+        private const val VERSI_PROGRAM = "Versi 3c20"
+        private const val namaMahasiswa = "Budi Santoso"
+        private const val npmMahasiswa = "22081010099"
+        private const val kelasMahasiswa = "IF-26-PBO"
+
+        fun cariBarangByKode(kodeBarang: String?, etalase: List<Barang>?): Barang? {
+            if (kodeBarang == null || etalase == null) return null
+            val kodeNormal = kodeBarang.trim()
+            for (b in etalase) {
+                if (b.getKode().equals(kodeNormal, ignoreCase = true)) {
+                    return b
+                }
+            }
+            return null
+        }
+    }
+
+    private val daftarItem = ArrayList<ItemBelanja>()
+    private var uangBayar = 0
+    private var poinDidapat = 0
+
+    private fun buatRingkasanPembayaran(): List<String> = listOf(
+        "Total Tagihan         : Rp ${Barang.formatRupiah(hitungTotalTagihan().toLong())}",
+        "Uang Dibayar          : Rp ${Barang.formatRupiah(uangBayar.toLong())}",
+        "Uang Kembalian        : Rp ${Barang.formatRupiah(hitungKembalian().toLong())}",
+        "Poin Transaksi Ini    : +${Barang.formatRupiah(poinDidapat.toLong())} poin",
+        "Status Pelanggan      : ${pelanggan.getRingkasanStatus()}"
+    )
+
+    fun getNoTransaksi(): String = noTransaksi
+    fun getUangBayar(): Int = uangBayar
+    fun setUangBayar(nominal: Int) { uangBayar = if (nominal >= 0) nominal else 0 }
+    fun isKeranjangKosong(): Boolean = daftarItem.isEmpty()
+
+    fun hitungQtyDiKeranjang(barang: Barang): Int {
+        var total = 0
+        for (item in daftarItem) {
+            if (item.getBarang() === barang) {
+                total += item.getKuantitas()
+            }
+        }
+        return total
+    }
+
+    // Cek isLayakJual() secara polimorfik sebelum memeriksa stok!
+    fun tambahItem(barang: Barang, kuantitas: Int): Boolean {
+        if (kuantitas <= 0) return false
+        if (!barang.isLayakJual()) return false
+        val totalQtyBarangIni = kuantitas + hitungQtyDiKeranjang(barang)
+        if (!barang.isStokCukup(totalQtyBarangIni)) return false
+        daftarItem.add(ItemBelanja(barang, kuantitas))
+        return true
+    }
+
+    fun tambahItem(barang: Barang): Boolean = tambahItem(barang, 1)
+
+    fun tambahItem(kodeBarang: String, kuantitas: Int, etalase: List<Barang>): Boolean {
+        val target = cariBarangByKode(kodeBarang, etalase) ?: return false
+        return tambahItem(target, kuantitas)
+    }
+
+    fun hitungTotalTagihan(): Int = daftarItem.sumOf { it.hitungSubtotal() }
+
+    fun isPembayaranCukup(): Boolean = daftarItem.isNotEmpty() && uangBayar >= hitungTotalTagihan()
+
+    fun hitungKembalian(): Int {
+        val total = hitungTotalTagihan()
+        return if (uangBayar >= total) uangBayar - total else 0
+    }
+
+    fun prosesPelunasan() {
+        if (!isPembayaranCukup()) return
+        for (item in daftarItem) {
+            item.getBarang().kurangiStok(item.getKuantitas())
+        }
+        poinDidapat = pelanggan.prosesPoinBelanja(hitungTotalTagihan())
+    }
+
+    fun cetakRingkasanKeranjang() {
+        println("\nRINGKASAN KERANJANG BELANJA (HARGA DINAMIS):")
+        println("-".repeat(82))
+        daftarItem.forEachIndexed { i, item -> item.tampilkanBarisItem(i + 1) }
+        println("-".repeat(82))
+        println("TOTAL TAGIHAN BELANJA : Rp ${Barang.formatRupiah(hitungTotalTagihan().toLong())}")
+    }
+
+    fun cetakStruk() {
+        println()
+        println("=".repeat(82))
+        println("                    STRUK PEMBELIAN WARUNG MAKMUR JAYA")
+        println("=".repeat(82))
+        println("No. Transaksi         : $noTransaksi")
+        println("Waktu Transaksi       : 01/12/2026 11:00 WIB")
+        println("Pelanggan             : ${pelanggan.getNamaPelanggan()} (${pelanggan.getJenisPelanggan()})")
+        println("-".repeat(82))
+        daftarItem.forEachIndexed { i, item -> item.tampilkanBarisItem(i + 1) }
+        println("-".repeat(82))
+        for (baris in buatRingkasanPembayaran()) {
+            println(baris)
+        }
+        println("=".repeat(82))
+    }
+
+    fun eksporNotaBerkas(namaBerkas: String) {
+        try {
+            PrintWriter(OutputStreamWriter(FileOutputStream(namaBerkas), StandardCharsets.UTF_8)).use { berkas ->
+                berkas.print("==================================================================================\n")
+                berkas.print("                  WARUNG MAKMUR JAYA - NOTA RESMI KONSUMEN\n")
+                berkas.print("       Jl. ZA. Pagar Alam No. 9-11, Labuhan Ratu, Kedaton, Bandar Lampung\n")
+                berkas.print("==================================================================================\n")
+                berkas.print("No. Transaksi         : $noTransaksi\n")
+                berkas.print("Waktu Transaksi       : 01/12/2026 11:00 WIB\n")
+                berkas.print("Kasir / Engine        : PBO $VERSI_PROGRAM (Polimorfisme Dinamis: Dynamic Dispatch)\n")
+                berkas.print("Identitas             : $NAMA_PENGEMBANG | $namaMahasiswa ($npmMahasiswa / $kelasMahasiswa)\n")
+                berkas.print("----------------------------------------------------------------------------------\n")
+                berkas.printf(Locale.ROOT, "%-44s| %3s | %-12s | %-13s\n", "Nama Barang", "Qty", "Harga", "Subtotal")
+                berkas.print("----------------------------------------------------------------------------------\n")
+                for (item in daftarItem) {
+                    val b = item.getBarang()
+                    berkas.printf(
+                        Locale.ROOT,
+                        "%-44s| %3d | Rp %9s | Rp %10s\n",
+                        b.getNama(),
+                        item.getKuantitas(),
+                        Barang.formatRupiah(b.hitungHargaJual().toLong()),
+                        Barang.formatRupiah(item.hitungSubtotal().toLong())
+                    )
+                }
+                berkas.print("----------------------------------------------------------------------------------\n")
+                for (baris in buatRingkasanPembayaran()) {
+                    berkas.print("$baris\n")
+                }
+                berkas.print("==================================================================================\n")
+                berkas.print("     Barang yang dibeli dapat ditukar 1x24 jam dengan nota ini.\n")
+                berkas.print("                      Terima Kasih Atas Kunjungan Anda!\n")
+            }
+            println("[INFO] Nota resmi berhasil diekspor ke '$namaBerkas'")
+        } catch (_: IOException) {
+            println("[PERINGATAN] Gagal menulis nota ke berkas '$namaBerkas'.")
+        }
+    }
+}
+
+// ============================================================================
+// KASIR CONTROLLER
+// ============================================================================
+
+class Kasir(private val prefixTransaksi: String) {
+    companion object {
+        private const val NAMA_PENGEMBANG = "Rakhmat Dedi G"
+        private const val VERSI_PROGRAM = "Versi 3c20"
+        private const val namaMahasiswa = "Budi Santoso"
+        private const val npmMahasiswa = "22081010099"
+        private const val kelasMahasiswa = "IF-26-PBO"
+
+        private const val INPUT_VALID = 1
+        private const val INPUT_INVALID = 0
+        private const val INPUT_EOF = -1
+    }
+
+    private val etalase = ArrayList<Barang>()
+    private val daftarPelanggan = ArrayList<Pelanggan>()
+    private var totalPelangganTerlayani = 0
+    private var totalOmsetShift = 0
+    private val scanner = Scanner(System.`in`)
+
+    init {
+        inisialisasiKatalog()
+        inisialisasiPelanggan()
+    }
+
+    // 4 barang baseline mewakili: Normal, Diskon Dekat Kadaluarsa, Diskon Rusak Ringan, & Expired
+    private fun inisialisasiKatalog() {
+        etalase.clear()
+        etalase.add(
+            BarangKonsumsi("BRG01", "Beras Ramos Pandan Wangi 5 kg", "Sembako", 68000, 25, "15-10-2027")
+        )
+        etalase.add(
+            BarangKonsumsi("BRG05", "Telur Ayam Broiler Negeri 1 kg", "Sembako", 28000, 50, "10-12-2026")
+        )
+        etalase.add(
+            BarangRumahTangga("BRG16", "Sampo Rambut Anti Ketombe Botol 160 ml", "Perlengkapan Mandi", 24000, 25, "RUSAK_RINGAN")
+        )
+        etalase.add(
+            BarangKonsumsi("BRG09", "Air Mineral Galon 19 L", "Minuman", 20000, 20, "01-11-2026")
+        )
+    }
+
+    private fun inisialisasiPelanggan() {
+        daftarPelanggan.clear()
+        daftarPelanggan.add(PelangganReguler("PLG-01", "Ibu Sari"))
+        daftarPelanggan.add(PelangganMember("PLG-02", "Pak Andi", "MBR-2026-01", 1200))
+        daftarPelanggan.add(PelangganMember("PLG-03", "Mba Rina", "MBR-2026-02"))
+    }
+
+    private fun buatNomorTransaksi(urutan: Int): String =
+        String.format(Locale.ROOT, "%s%03d", prefixTransaksi, urutan)
+
+    private fun bacaBilanganBulat(hasil: IntArray): Int {
+        if (!scanner.hasNext()) return INPUT_EOF
+        if (scanner.hasNextInt()) {
+            hasil[0] = scanner.nextInt()
+            return INPUT_VALID
+        }
+        scanner.next()
+        if (scanner.hasNextLine()) {
+            scanner.nextLine()
+        }
+        return INPUT_INVALID
+    }
+
+    private fun bacaTokenTeks(): String? {
+        if (!scanner.hasNext()) return null
+        return scanner.next().trim()
+    }
+
+    private fun konfirmasiLanjutSesi(): Boolean {
+        print("\nApakah ingin melayani pelanggan berikutnya? (1: Ya / 0: Tutup Kasir): ")
+        val bufferInput = IntArray(1)
+        if (bacaBilanganBulat(bufferInput) != INPUT_VALID) return false
+        return bufferInput[0] == 1
+    }
+
+    private fun cetakGarisPemisah(karakter: Char, panjang: Int) {
+        println(karakter.toString().repeat(panjang))
+    }
+
+    fun tampilkanHeaderProgram() {
+        cetakGarisPemisah('=', 82)
+        println("             WARUNG MAKMUR JAYA - SISTEM KASIR RETAIL (VERSI 3c20)")
+        println("     PBO ENGINE: POLIMORFISME DINAMIS (@OVERRIDE & DYNAMIC METHOD DISPATCH)")
+        println("       Jl. ZA. Pagar Alam No. 9-11, Labuhan Ratu, Kedaton, Bandar Lampung")
+        cetakGarisPemisah('=', 82)
+        println("Identitas Pengembang : $NAMA_PENGEMBANG")
+        cetakGarisPemisah('-', 82)
+        println("Identitas Mahasiswa  :")
+        println("Nama          : $namaMahasiswa")
+        println("NPM           : $npmMahasiswa")
+        println("Kelas         : $kelasMahasiswa")
+        println("Versi Program : $VERSI_PROGRAM")
+        cetakGarisPemisah('-', 82)
+    }
+
+    fun tampilkanFooterProgram() {
+        cetakGarisPemisah('=', 82)
+        println("         TERIMA KASIH TELAH MENGGUNAKAN SISTEM KASIR PBO WARUNG MAKMUR JAYA")
+        println("         Program Kasir 3c20 Selesai Dieksekusi dengan Bersih & Tertib.")
+        println("Pengembang : $NAMA_PENGEMBANG")
+        println("Mahasiswa  : $namaMahasiswa | NPM: $npmMahasiswa | Kelas: $kelasMahasiswa")
+        println("Versi Program : $VERSI_PROGRAM")
+        cetakGarisPemisah('=', 82)
+    }
+
+    fun tampilkanDetailKatalog() {
+        println("\nINSPEKSI DETAIL SUBCLASS (EVALUASI POLIMORFIK LAYAK JUAL & DISKON):")
+        cetakGarisPemisah('-', 82)
+        for (b in etalase) {
+            b.tampilkanDetail()
+            cetakGarisPemisah('-', 82)
+        }
+    }
+
+    fun tampilkanDaftarPelanggan() {
+        println("\nDAFTAR PELANGGAN TERDAFTAR:")
+        cetakGarisPemisah('-', 69)
+        println("| No | ID       | Nama Pelanggan   | Tipe       | No. Member     | Saldo Poin |")
+        cetakGarisPemisah('-', 69)
+        daftarPelanggan.forEachIndexed { i, p ->
+            print(String.format(Locale.ROOT, "| %2d ", i + 1))
+            p.tampilkanInfo()
+        }
+        cetakGarisPemisah('-', 69)
+    }
+
+    fun tampilkanTabelEtalase() {
+        println("\nDAFTAR ETALASE PRODUK TOKO (HARGA & KELAYAKAN JUAL DINAMIS):")
+        cetakGarisPemisah('-', 118)
+        println("| No | Kode   | Nama Produk                                  | Subclass          | Harga Jual   | Stok | Status      |")
+        cetakGarisPemisah('-', 118)
+        etalase.forEachIndexed { i, b -> b.tampilkanBaris(i + 1) }
+        cetakGarisPemisah('-', 118)
+    }
+
+    private fun pilihPelanggan(): Pelanggan? {
+        val bufferInput = IntArray(1)
+        while (true) {
+            tampilkanDaftarPelanggan()
+            print("Pilih Nomor Pelanggan (1-${daftarPelanggan.size}): ")
+            val status = bacaBilanganBulat(bufferInput)
+            if (status == INPUT_EOF) return null
+            if (status == INPUT_INVALID || bufferInput[0] < 1 || bufferInput[0] > daftarPelanggan.size) {
+                println("[GALAT] Pilihan pelanggan tidak valid! Masukkan angka 1-${daftarPelanggan.size}.")
+                continue
+            }
+            return daftarPelanggan[bufferInput[0] - 1]
+        }
+    }
+
+    private fun tambahKeTransaksiDenganGuard(trx: Transaksi, target: Barang, qty: Int, prefixOk: String): Boolean {
+        if (!target.isLayakJual()) {
+            println("[GALAT] Produk [${target.getNama()}] tidak layak jual (kedaluwarsa / kemasan rusak berat)!")
+            return false
+        }
+        if (!trx.tambahItem(target, qty)) {
+            println("[GALAT] Stok tidak mencukupi! Sisa stok [${target.getNama()}] adalah ${target.getStok()}.")
+            return false
+        }
+        println(
+            "[OK] $prefixOk$qty unit [${target.getNama()}]" +
+                " @ Rp ${Barang.formatRupiah(target.hitungHargaJual().toLong())}" +
+                " berhasil dimasukkan ke keranjang belanja."
+        )
+        return true
+    }
+
+    private fun tanganiModeCepatSatuUnit(trx: Transaksi): Boolean {
+        val bufferInput = IntArray(1)
+        print("Pilih Nomor Barang Cepat 1 Unit (1-${etalase.size}): ")
+        val status = bacaBilanganBulat(bufferInput)
+        if (status == INPUT_EOF) return false
+        if (status == INPUT_INVALID || bufferInput[0] < 1 || bufferInput[0] > etalase.size) {
+            println("[GALAT] Nomor produk tidak valid! Masukkan angka antara 1 dan ${etalase.size}.")
+            return true
+        }
+        val target = etalase[bufferInput[0] - 1]
+        if (!target.isLayakJual()) {
+            println("[GALAT] Produk [${target.getNama()}] tidak layak jual (kedaluwarsa / kemasan rusak berat)!")
+            return true
+        }
+        if (!trx.tambahItem(target)) {
+            println("[GALAT] Stok tidak mencukupi! Sisa stok [${target.getNama()}] adalah ${target.getStok()}.")
+            return true
+        }
+        println(
+            "[OK] (Overload 1 Unit) 1 unit [${target.getNama()}]" +
+                " @ Rp ${Barang.formatRupiah(target.hitungHargaJual().toLong())}" +
+                " berhasil dimasukkan ke keranjang belanja."
+        )
+        return true
+    }
+
+    private fun tanganiModeScanSku(trx: Transaksi): Boolean {
+        print("Masukkan Kode SKU Barang (misal BRG01): ")
+        val kodeSku = bacaTokenTeks() ?: return false
+        val target = Transaksi.cariBarangByKode(kodeSku, etalase)
+        if (target == null) {
+            println("[GALAT] Kode barang '$kodeSku' tidak ditemukan di etalase!")
+            return true
+        }
+        if (!target.isLayakJual()) {
+            println("[GALAT] Produk [${target.getNama()}] tidak layak jual (kedaluwarsa / kemasan rusak berat)!")
+            return true
+        }
+        val bufferInput = IntArray(1)
+        print("Masukkan Kuantitas Beli: ")
+        val statusQty = bacaBilanganBulat(bufferInput)
+        if (statusQty == INPUT_EOF) return false
+        if (statusQty == INPUT_INVALID || bufferInput[0] <= 0) {
+            println("[GALAT] Kuantitas harus bilangan bulat positif!")
+            return true
+        }
+        val qty = bufferInput[0]
+        if (!trx.tambahItem(kodeSku, qty, etalase)) {
+            println("[GALAT] Stok tidak mencukupi! Sisa stok [${target.getNama()}] adalah ${target.getStok()}.")
+            return true
+        }
+        println(
+            "[OK] (Overload Scan SKU ${target.getKode()}) $qty unit [${target.getNama()}]" +
+                " @ Rp ${Barang.formatRupiah(target.hitungHargaJual().toLong())}" +
+                " berhasil dimasukkan ke keranjang belanja."
+        )
+        return true
+    }
+
+    fun prosesSatuPelanggan(noUrutTransaksi: Int): Int {
+        println("\n>>> MEMULAI TRANSAKSI KONSUMEN #$noUrutTransaksi <<<")
+        val pelangganDipilih = pilihPelanggan() ?: return 0
+        println("[INFO] Melayani: ${pelangganDipilih.getRingkasanStatus()}")
+
+        val trx = Transaksi(buatNomorTransaksi(noUrutTransaksi), pelangganDipilih)
+        val bufferInput = IntArray(1)
+
+        while (true) {
+            tampilkanTabelEtalase()
+            print("Pilih Nomor Barang (1-${etalase.size}), [9] Cepat 1 Unit, [8] Scan SKU, atau [0] Selesai: ")
+
+            val statusPilihan = bacaBilanganBulat(bufferInput)
+            if (statusPilihan == INPUT_EOF) return 0
+            if (statusPilihan == INPUT_INVALID) {
+                println("[GALAT] Pilihan tidak valid! Masukkan angka bulat.")
+                continue
+            }
+            val pilihan = bufferInput[0]
+
+            if (pilihan == 0) {
+                if (trx.isKeranjangKosong()) {
+                    println("[PERINGATAN] Keranjang masih kosong! Silakan pilih minimal 1 produk.")
+                    continue
+                }
+                break
+            }
+
+            if (pilihan == 9) {
+                if (!tanganiModeCepatSatuUnit(trx)) return 0
+                continue
+            }
+
+            if (pilihan == 8) {
+                if (!tanganiModeScanSku(trx)) return 0
+                continue
+            }
+
+            if (pilihan < 1 || pilihan > etalase.size) {
+                println("[GALAT] Nomor produk tidak valid! Masukkan angka antara 1 dan ${etalase.size}.")
+                continue
+            }
+
+            val target = etalase[pilihan - 1]
+            if (!target.isLayakJual()) {
+                println("[GALAT] Produk [${target.getNama()}] tidak layak jual (kedaluwarsa / kemasan rusak berat)!")
+                continue
+            }
+
+            print("Masukkan Kuantitas Beli untuk [${target.getNama()}]: ")
+
+            val statusQty = bacaBilanganBulat(bufferInput)
+            if (statusQty == INPUT_EOF) return 0
+            if (statusQty == INPUT_INVALID || bufferInput[0] <= 0) {
+                println("[GALAT] Kuantitas harus bilangan bulat positif!")
+                continue
+            }
+            val qty = bufferInput[0]
+            tambahKeTransaksiDenganGuard(trx, target, qty, "")
+        }
+
+        trx.cetakRingkasanKeranjang()
+
+        while (true) {
+            print("\nMasukkan Uang Tunai Pembayaran (Rp): ")
+            val statusBayar = bacaBilanganBulat(bufferInput)
+            if (statusBayar == INPUT_EOF) return 0
+            if (statusBayar == INPUT_INVALID) {
+                println("[GALAT] Nominal pembayaran tidak valid! Masukkan angka bulat.")
+                continue
+            }
+            val bayar = bufferInput[0]
+
+            if (bayar < 0) {
+                println("[PERINGATAN] Uang kurang! Nominal pembayaran tidak boleh negatif.")
+                continue
+            }
+
+            trx.setUangBayar(bayar)
+            if (trx.isPembayaranCukup()) break
+
+            val kekurangan = trx.hitungTotalTagihan() - trx.getUangBayar()
+            println("[PERINGATAN] Uang kurang sebesar Rp ${Barang.formatRupiah(kekurangan.toLong())}! Silakan bayar pas atau lebih.")
+        }
+
+        trx.prosesPelunasan()
+        trx.cetakStruk()
+        trx.eksporNotaBerkas("struk_${trx.getNoTransaksi()}.txt")
+
+        return trx.hitungTotalTagihan()
+    }
+
+    fun tampilkanRekapitulasiShift() {
+        println()
+        cetakGarisPemisah('=', 82)
+        println("       LAPORAN REKAPITULASI SHIFT KASIR, AUDIT STOK & SALDO POIN PELANGGAN")
+        cetakGarisPemisah('=', 82)
+        println("Total Pelanggan Terlayani : $totalPelangganTerlayani Orang")
+        println("Total Omset Penjualan     : Rp ${Barang.formatRupiah(totalOmsetShift.toLong())}")
+        println("\nSTATUS SISA STOK PADA OBJEK ETALASE:")
+        cetakGarisPemisah('-', 95)
+        println("| No | Kode   | Nama Produk                                  | Kategori           | Sisa Stok |")
+        cetakGarisPemisah('-', 95)
+        etalase.forEachIndexed { i, b ->
+            println(
+                String.format(
+                    Locale.ROOT,
+                    "| %2d | %-6s | %-44s | %-18s | %9d |",
+                    i + 1, b.getKode(), b.getNama(), b.getKategori(), b.getStok()
+                )
+            )
+        }
+        cetakGarisPemisah('-', 95)
+        tampilkanDaftarPelanggan()
+    }
+
+    fun jalankanShift() {
+        tampilkanHeaderProgram()
+        tampilkanDetailKatalog()
+        do {
+            totalPelangganTerlayani++
+            totalOmsetShift += prosesSatuPelanggan(totalPelangganTerlayani)
+        } while (konfirmasiLanjutSesi())
+        tampilkanRekapitulasiShift()
+        tampilkanFooterProgram()
+    }
+}
+
+fun main() {
+    val kasir = Kasir("TRX261201-")
+    kasir.jalankanShift()
+}
+
+/**
+ * ============================================================================
+ * LAMPIRAN FOOTER CATATAN TEKNIS (DEEP-DIVE APPENDIX)
+ * ============================================================================
+ * 1. Perbedaan Overloading (3c10) vs Overriding & Dynamic Dispatch (3c20):
+ *    - Overloading memilih method saat kompilasi berdasarkan jumlah/tipe argumen.
+ *    - Dynamic Dispatch memilih method saat runtime berdasarkan objek nyatanya
+ *      (`BarangKonsumsi` vs `BarangRumahTangga`) meskipun variabelnya bertipe `Barang`.
+ *
+ * 2. Kenapa Kotlin Mewajibkan `open` dan `override`:
+ *    - Secara default, class dan method di Kotlin bersifat `final` untuk mencegah
+ *      *fragile base class problem*. Keyword `open fun` secara eksplisit membuka
+ *      kontrak polimorfik, sedangkan `override fun` (wajib sebagai keyword, bukan
+ *      anotasi opsional seperti `@Override` di Java) mencegah bug salah ketik nama method.
+ *
+ * 3. Kenapa `TANGGAL_REFERENSI` Dibuat Tetap (01-12-2026):
+ *    - Menggunakan `LocalDate.of(2026, 12, 1)` memastikan perhitungan kalender
+ *      Gregorian deterministik sehingga paritas status layak jual dan diskon
+ *      100% konsisten di seluruh bahasa pemrograman saat pengujian.
+ *
+ * 4. Potensi Kesalahan Pemula (Common Pitfalls):
+ *    - Lupa menambahkan `open` pada `isLayakJual()` atau `hitungHargaJual()` di
+ *      `Barang` -> error kompilasi `'isLayakJual' in 'Barang' is final and cannot be overridden`.
+ *    - Lupa mengganti `barang.getHarga()` dengan `barang.hitungHargaJual()` di dalam
+ *      `ItemBelanja.hitungSubtotal()`, sehingga diskon dinamis tidak masuk ke total.
+ *    - Menuliskan `if (b is BarangKonsumsi)` di dalam `Transaksi` — padahal cukup
+ *      memanggil `b.isLayakJual()` dan `b.hitungHargaJual()` secara polimorfik!
+ * ============================================================================
+ */

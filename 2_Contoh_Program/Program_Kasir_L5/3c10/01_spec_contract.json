@@ -1,0 +1,107 @@
+{
+  "_metadata": {
+    "schema_version": "L5-spec-v2.0",
+    "dibuat_oleh": "Coordinator / Architect",
+    "tanggal_dibuat": "2026-12-01",
+    "status": "APPROVED & VERIFIED (9 Bahasa Lulus)",
+    "proyek": "PBO 2026 — Studi Kasus Kasir Warung Makmur Jaya",
+    "root_proyek": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\"
+  },
+
+  "versi": "3c10",
+  "topik": "Polimorfisme Statis — Method Overloading & Constructor Overloading",
+  "bahasa_implementasi": {
+    "contoh_dosen": ["C++", "Java", "Python", "JavaScript", "TypeScript", "PHP", "C#", "Kotlin", "Dart"],
+    "pengumpulan_mahasiswa": ["Java"],
+    "catatan": "Sesuai AGENTS.md Rule 23 — Seri 3+ mahasiswa mengumpulkan Java saja ke branch versi-3c10"
+  },
+
+  "fokus_pembelajaran": [
+    "Constructor Overloading dengan constructor chaining `this(...)` pada `BarangRumahTangga` (5 vs 6 arg) dan `PelangganMember` (3 vs 4 arg)",
+    "Method Overloading `Transaksi.tambahItem(...)` dengan 3 signature: (Barang, int), (Barang), dan (String kode, int, List<Barang>)",
+    "Pencarian produk berbasis SKU case-insensitive serta delegasi bersih agar logika validasi stok tidak terduplikasi",
+    "Penyelarasan konsep overloading lintas paradigma (native static overloading di Java/C++/C#/Kotlin/TS signatures vs default/union dispatch di Python/JS/PHP/Dart)"
+  ],
+
+  "baseline_sebelumnya": {
+    "versi": "3b20",
+    "barang_dipakai_3b20": ["BRG18", "BRG03", "BRG20", "BRG06"],
+    "barang_dipakai_3b10": ["BRG19", "BRG07", "BRG15", "BRG12"],
+    "barang_dipakai_3a30": ["BRG11", "BRG04", "BRG13", "BRG16"]
+  },
+
+  "data_contoh_dosen": {
+    "prefix_transaksi": "TRX261201-",
+    "waktu_transaksi_tetap": "01/12/2026 11:00 WIB",
+    "watermark_default": {
+      "pengembang": "Rakhmat Dedi G",
+      "nama_mahasiswa": "Budi Santoso",
+      "npm_mahasiswa": "22081010099",
+      "kelas_mahasiswa": "IF-26-PBO",
+      "versi": "Versi 3c10"
+    },
+    "etalase_4_barang": [
+      {
+        "no": 1,
+        "kode": "BRG02",
+        "nama": "Minyak Goreng Sawit 2 L",
+        "kategori": "Sembako",
+        "subclass": "BarangKonsumsi",
+        "harga": 34000,
+        "stok": 30,
+        "info": "10-09-2027"
+      },
+      {
+        "no": 2,
+        "kode": "BRG17",
+        "nama": "Pasta Gigi Perlindungan Enamel 120 g",
+        "kategori": "Perlengkapan Mandi",
+        "subclass": "BarangRumahTangga",
+        "harga": 13500,
+        "stok": 40,
+        "info": "BAIK (via constructor overload 5 parameter)"
+      },
+      {
+        "no": 3,
+        "kode": "BRG08",
+        "nama": "Susu Kental Manis Putih 370 g",
+        "kategori": "Minuman",
+        "subclass": "BarangKonsumsi",
+        "harga": 12500,
+        "stok": 45,
+        "info": "22-11-2026"
+      },
+      {
+        "no": 4,
+        "kode": "BRG14",
+        "nama": "Saus Sambal Ekstra Pedas Botol 335 ml",
+        "kategori": "Bumbu Dapur",
+        "subclass": "BarangKonsumsi",
+        "harga": 15000,
+        "stok": 35,
+        "info": "05-06-2027"
+      }
+    ],
+    "daftar_pelanggan": [
+      { "no": 1, "id": "PLG-01", "nama": "Ibu Sari", "tipe": "Reguler", "no_member": "-", "poin_awal": 0 },
+      { "no": 2, "id": "PLG-02", "nama": "Pak Andi", "tipe": "Member", "no_member": "MBR-2026-01", "poin_awal": 1200, "catatan": "Konstruktor 4 arg" },
+      { "no": 3, "id": "PLG-03", "nama": "Mba Rina", "tipe": "Member", "no_member": "MBR-2026-02", "poin_awal": 0, "catatan": "Konstruktor overload 3 arg (default 0)" }
+    ]
+  },
+
+  "kontrak_interaktif": {
+    "pilih_pelanggan": "Pilih Nomor Pelanggan (1-3): ",
+    "prompt_belanja": "Pilih Nomor Barang (1-4), [9] Cepat 1 Unit, [8] Scan SKU, atau [0] Selesai: ",
+    "prompt_cepat_1": "Pilih Nomor Barang Cepat 1 Unit (1-4): ",
+    "prompt_scan_sku": "Masukkan Kode SKU Barang (misal BRG02): ",
+    "prompt_qty_sku": "Masukkan Kuantitas Beli: ",
+    "error_sku_not_found": "[GALAT] Kode barang '{sku}' tidak ditemukan di etalase!"
+  },
+
+  "missing_code_mahasiswa": [
+    "TGS-3C10-01: Tambah atribut `satuan_<NPM>` pada `Barang` + ekspansi etalase menjadi 10 barang acak",
+    "TGS-3C10-02: Tambah constructor overload di `BarangKonsumsi` dengan default tanggal kadaluarsa",
+    "TGS-3C10-03: Tambah method overload `tambahItem_<NPM>(String kodeBarang, List<Barang> etalase)` (1 unit)",
+    "TGS-3C10-04: Integrasi & watermarking biodata mahasiswa"
+  ]
+}

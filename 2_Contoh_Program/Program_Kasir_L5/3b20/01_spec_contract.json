@@ -1,0 +1,160 @@
+{
+  "_metadata": {
+    "schema_version": "L5-spec-v2.0",
+    "dibuat_oleh": "Coordinator / Architect",
+    "tanggal_dibuat": "2026-11-30",
+    "status": "APPROVED & VERIFIED (9 Bahasa Lulus)",
+    "proyek": "PBO 2026 — Studi Kasus Kasir Warung Makmur Jaya",
+    "root_proyek": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\"
+  },
+
+  "versi": "3b20",
+  "topik": "Pewarisan Lanjut — Modifier protected (#) & Hierarki Pelanggan (Reguler vs Member + Sistem Poin)",
+  "bahasa_implementasi": {
+    "contoh_dosen": ["C++", "Java", "Python", "JavaScript", "TypeScript", "PHP", "C#", "Kotlin", "Dart"],
+    "pengumpulan_mahasiswa": ["Java"],
+    "catatan": "Sesuai AGENTS.md Rule 23 — Seri 3+ mahasiswa mengumpulkan Java saja ke branch versi-3b20"
+  },
+
+  "fokus_pembelajaran": [
+    "Perbedaan visibilitas `private (-)` vs `protected (#)`: atribut `protected` di superclass dapat diakses langsung oleh subclass tanpa getter",
+    "Hierarki pewarisan kedua: `Pelanggan` -> `PelangganReguler` & `PelangganMember`",
+    "Constructor chaining `super(...)` dan `@Override` method perilaku bisnis (`getJenisPelanggan`, `hitungPoinBaru`, `prosesPoinBelanja`, `tampilkanInfo`)",
+    "Upcasting ganda dalam satu arsitektur: `Transaksi` memegang referensi `Pelanggan` dan `List<ItemBelanja>` yang memegang referensi `Barang`",
+    "Sistem Poin Member: setiap belanja Rp 100 = 1 poin (pembagian bulat `totalTagihan / 100`); redeem minimal 1.000 poin; 1 poin = Rp 1 potongan"
+  ],
+
+  "baseline_sebelumnya": {
+    "versi": "3b10",
+    "class_count": 6,
+    "class_list": ["Barang", "BarangKonsumsi", "BarangRumahTangga", "ItemBelanja", "Transaksi", "Kasir"],
+    "barang_dipakai_3b10": ["BRG19", "BRG07", "BRG15", "BRG12"],
+    "barang_dipakai_3a30": ["BRG11", "BRG04", "BRG13", "BRG16"]
+  },
+
+  "class_hierarchy": {
+    "Barang": {
+      "modifier": "public class",
+      "peran": "Superclass produk dengan atribut `protected` agar dapat diakses langsung oleh subclass",
+      "atribut": [
+        { "nama": "kode", "tipe": "String", "modifier": "protected" },
+        { "nama": "nama", "tipe": "String", "modifier": "protected" },
+        { "nama": "kategori", "tipe": "String", "modifier": "protected" },
+        { "nama": "harga", "tipe": "int", "modifier": "protected" },
+        { "nama": "stok", "tipe": "int", "modifier": "protected", "status": "MISSING CODE" },
+        { "nama": "satuan_<NPM>", "tipe": "String", "modifier": "protected", "status": "MISSING CODE" }
+      ],
+      "method_catatan": "Sama seperti 3b10; `formatRupiah(int)` tetap `protected static`."
+    },
+    "BarangKonsumsi": {
+      "extends": "Barang",
+      "peran": "Subclass konsumsi — kini mengakses langsung atribut `protected` induk (`this.kode`, `this.nama`, `this.harga`, dll.) di `@Override tampilkanDetail()`",
+      "atribut_baru": [
+        { "nama": "tanggalKadaluarsa", "tipe": "String", "modifier": "private", "format": "dd-mm-yyyy" }
+      ]
+    },
+    "BarangRumahTangga": {
+      "extends": "Barang",
+      "peran": "Subclass rumah tangga — mengakses langsung atribut `protected` induk di `@Override tampilkanDetail()`",
+      "atribut_baru": [
+        { "nama": "kondisiKemasan", "tipe": "String", "modifier": "private", "nilai_valid": ["BAIK", "RUSAK_RINGAN", "RUSAK_BERAT"] }
+      ]
+    },
+    "Pelanggan": {
+      "modifier": "class",
+      "peran": "Superclass hierarki kedua untuk merepresentasikan pembeli di Warung Makmur Jaya",
+      "atribut": [
+        { "nama": "idPelanggan", "tipe": "String", "modifier": "protected" },
+        { "nama": "namaPelanggan", "tipe": "String", "modifier": "protected" }
+      ],
+      "constructor": "Pelanggan(String idPelanggan, String namaPelanggan)",
+      "method": [
+        { "nama": "getIdPelanggan", "return": "String", "modifier": "public" },
+        { "nama": "getNamaPelanggan", "return": "String", "modifier": "public" },
+        { "nama": "getJenisPelanggan", "return": "String", "modifier": "public", "default": "Pelanggan" },
+        { "nama": "hitungPoinBaru", "return": "int", "modifier": "public", "parameter": "int totalBelanja", "default": "0" },
+        { "nama": "prosesPoinBelanja", "return": "int", "modifier": "public", "parameter": "int totalBelanja", "default": "0" },
+        { "nama": "tampilkanInfo", "return": "void", "modifier": "public" }
+      ]
+    },
+    "PelangganReguler": {
+      "extends": "Pelanggan",
+      "peran": "Pelanggan umum tanpa kartu member dan tanpa akumulasi poin",
+      "constructor": "PelangganReguler(String idPelanggan, String namaPelanggan)",
+      "override": ["getJenisPelanggan() -> 'Reguler'", "hitungPoinBaru() -> 0", "tampilkanInfo()"]
+    },
+    "PelangganMember": {
+      "extends": "Pelanggan",
+      "peran": "Pelanggan terdaftar dengan nomor member dan saldo poin",
+      "atribut_baru": [
+        { "nama": "noMember", "tipe": "String", "modifier": "private" },
+        { "nama": "poin", "tipe": "int", "modifier": "private" }
+      ],
+      "konstanta": [
+        { "nama": "RUPIAH_PER_POIN", "nilai": 100 },
+        { "nama": "MIN_REDEEM_POIN", "nilai": 1000 }
+      ],
+      "constructor": "PelangganMember(String idPelanggan, String namaPelanggan, String noMember, int poinAwal)",
+      "method_baru": [
+        { "nama": "getNoMember", "return": "String", "modifier": "public" },
+        { "nama": "getPoin", "return": "int", "modifier": "public" },
+        { "nama": "hitungPoinBaru", "return": "int", "modifier": "public (override)", "rumus": "Math.max(0, totalBelanja) / 100" },
+        { "nama": "prosesPoinBelanja", "return": "int", "modifier": "public (override)", "logika": "Hitung poinBaru, tambahkan ke saldo poin, return poinBaru" },
+        { "nama": "redeemPoin_<NPM>", "return": "int", "modifier": "public", "status": "MISSING CODE — wajib dilengkapi mahasiswa (min 1000 poin, 1 poin = Rp 1, return nominal potongan)" },
+        { "nama": "tampilkanInfo", "return": "void", "modifier": "public (override)" }
+      ]
+    },
+    "ItemBelanja": {
+      "peran": "Tidak berubah dari 3b10"
+    },
+    "Transaksi": {
+      "peran": "Ditambahkan atribut `private Pelanggan pelanggan` dan `private int poinDidapat`",
+      "constructor": "Transaksi(String noTransaksi, Pelanggan pelanggan)",
+      "catatan": "Saat lunas, memanggil `poinDidapat = pelanggan.prosesPoinBelanja(totalTagihan);` dan mencetak jenis pelanggan + poin didapat di struk & berkas ekspor."
+    },
+    "Kasir": {
+      "peran": "Mengelola etalase 4 barang acak dosen + menjalankan 2 transaksi simulasi (1 PelangganReguler, 1 PelangganMember) dalam 1 shift"
+    }
+  },
+
+  "data_contoh_dosen": {
+    "barang_4_acak": [
+      { "urutan": 1, "kode": "BRG18", "nama": "Deterjen Bubuk Konsentrat 800 g", "kategori": "Perlengkapan Rumah", "subclass": "BarangRumahTangga", "harga": 19500, "extra": "BAIK" },
+      { "urutan": 2, "kode": "BRG03", "nama": "Gula Pasir Kristal Putih 1 kg", "kategori": "Sembako", "subclass": "BarangKonsumsi", "harga": 16500, "extra": "20-08-2027" },
+      { "urutan": 3, "kode": "BRG20", "nama": "Pembersih Lantai Karbol Wangi Pouch 780 ml", "kategori": "Perlengkapan Rumah", "subclass": "BarangRumahTangga", "harga": 13000, "extra": "RUSAK_RINGAN" },
+      { "urutan": 4, "kode": "BRG06", "nama": "Kopi Bubuk Robusta Lampung 250 g", "kategori": "Minuman", "subclass": "BarangKonsumsi", "harga": 18000, "extra": "15-12-2026" }
+    ],
+    "pelanggan_simulasi": [
+      { "id": "PLG-01", "nama": "Ibu Sari", "tipe": "PelangganReguler" },
+      { "id": "PLG-02", "nama": "Pak Andi", "tipe": "PelangganMember", "noMember": "MBR-2026-01", "poinAwal": 1200 }
+    ],
+    "transaksi_simulasi": [
+      {
+        "noTransaksi": "TRX261130-001",
+        "pelanggan": "PLG-01 (Ibu Sari - Reguler)",
+        "items": [
+          { "kode": "BRG18", "qty": 2, "subtotal": 39000 },
+          { "kode": "BRG06", "qty": 1, "subtotal": 18000 }
+        ],
+        "totalTagihan": 57000,
+        "uangBayar": 60000,
+        "kembalian": 3000,
+        "poinDidapat": 0
+      },
+      {
+        "noTransaksi": "TRX261130-002",
+        "pelanggan": "PLG-02 (Pak Andi - Member MBR-2026-01)",
+        "items": [
+          { "kode": "BRG03", "qty": 2, "subtotal": 33000 },
+          { "kode": "BRG20", "qty": 1, "subtotal": 13000 }
+        ],
+        "totalTagihan": 46000,
+        "uangBayar": 50000,
+        "kembalian": 4000,
+        "poinDidapat": 460,
+        "poinAkhirMember": 1660
+      }
+    ],
+    "total_omset_shift": 103000
+  }
+}
