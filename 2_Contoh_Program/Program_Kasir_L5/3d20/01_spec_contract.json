@@ -1,0 +1,246 @@
+{
+  "_metadata": {
+    "schema_version": "L5-spec-v2.0",
+    "dibuat_oleh": "Coordinator / Architect",
+    "tanggal_dibuat": "2026-12-13",
+    "status": "APPROVED_GATE_1 (Oke gas 1 dan 2 nya)",
+    "proyek": "PBO 2026 — Studi Kasus Kasir Warung Makmur Jaya",
+    "root_proyek": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\"
+  },
+  "versi": "3d20",
+  "version": "3d20",
+  "program_prefix": "Program_Kasir_3d20",
+  "topik": "Interface & Strategy Pattern — StrategiPromo (PromoNormal, PromoJumatBerkah, PromoHariRaya, PromoBundling)",
+  "struktur_berkas": "single-file per bahasa (kompatibel pbo_github_grader.py)",
+  "bahasa_implementasi": {
+    "contoh_dosen": [
+      "C++",
+      "Java",
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "PHP",
+      "C#",
+      "Kotlin",
+      "Dart"
+    ],
+    "pengumpulan_mahasiswa": [
+      "Java"
+    ],
+    "catatan": "Sesuai AGENTS.md Rule 23 — Seri 3+ mahasiswa mengumpulkan Java saja ke branch versi-3d20"
+  },
+  "fokus_pembelajaran": [
+    "Mempertahankan abstract class Barang dan abstract class Pelanggan dari 3d10",
+    "Kontrak interface StrategiPromo: getNamaPromo(), getDeskripsiPromo(), hitungPotonganPromo(daftarItem, totalTagihan)",
+    "4 Implementasi StrategiPromo konkret: PromoNormal (0), PromoJumatBerkah (10% Sembako/Minuman min belanja 30000), PromoHariRaya (potongan 10000 min belanja 75000), PromoBundling (2500 per kelipatan 3 unit produk yang sama)",
+    "Pemilihan strategi promo secara interaktif di Kasir saat checkout sebelum redeem poin member",
+    "Penerapan Open-Closed Principle pada Transaksi"
+  ],
+  "data_contoh_dosen": {
+    "prefix_transaksi": "TRX261201-",
+    "tanggal_referensi_shift": "01-12-2026",
+    "waktu_transaksi_tetap": "01/12/2026 11:00 WIB",
+    "watermark_default": {
+      "pengembang": "Rakhmat Dedi G",
+      "nama_mahasiswa": "Budi Santoso",
+      "npm_mahasiswa": "22081010099",
+      "kelas_mahasiswa": "IF-26-PBO",
+      "versi": "Versi 3d20"
+    },
+    "etalase_4_barang": [
+      {
+        "no": 1,
+        "kode": "BRG13",
+        "nama": "Kecap Manis Botol 600 ml",
+        "kategori": "Bumbu Dapur",
+        "subclass": "BarangKonsumsi",
+        "harga_normal": 21000,
+        "harga_jual": 21000,
+        "stok": 30,
+        "info": "20-10-2027",
+        "status_jual": "LAYAK"
+      },
+      {
+        "no": 2,
+        "kode": "BRG06",
+        "nama": "Kopi Bubuk Robusta Lampung 250 g",
+        "kategori": "Minuman",
+        "subclass": "BarangKonsumsi",
+        "harga_normal": 18000,
+        "harga_jual": 14400,
+        "stok": 30,
+        "info": "10-12-2026",
+        "status_jual": "DISKON 20%"
+      },
+      {
+        "no": 3,
+        "kode": "BRG17",
+        "nama": "Pasta Gigi Perlindungan Enamel 120 g",
+        "kategori": "Perlengkapan Mandi",
+        "subclass": "BarangRumahTangga",
+        "harga_normal": 13500,
+        "harga_jual": 11475,
+        "stok": 40,
+        "info": "RUSAK_RINGAN",
+        "status_jual": "DISKON 15%"
+      },
+      {
+        "no": 4,
+        "kode": "BRG12",
+        "nama": "Mie Instan Goreng Spesial 85 g",
+        "kategori": "Makanan Cepat Saji",
+        "subclass": "BarangKonsumsi",
+        "harga_normal": 3500,
+        "harga_jual": 3500,
+        "stok": 100,
+        "info": "01-11-2026",
+        "status_jual": "TIDAK LAYAK"
+      }
+    ],
+    "daftar_pelanggan": [
+      {
+        "no": 1,
+        "id": "PLG-01",
+        "nama": "Ibu Sari",
+        "tipe": "Reguler",
+        "no_member": "-",
+        "poin_awal": 0
+      },
+      {
+        "no": 2,
+        "id": "PLG-02",
+        "nama": "Pak Andi",
+        "tipe": "Member",
+        "no_member": "MBR-2026-01",
+        "poin_awal": 1200
+      },
+      {
+        "no": 3,
+        "id": "PLG-03",
+        "nama": "Mba Rina",
+        "tipe": "Member",
+        "no_member": "MBR-2026-02",
+        "poin_awal": 0
+      }
+    ]
+  },
+  "test_scenarios": [
+    {
+      "id": "TS-PRIMARY",
+      "stdin": "2\n1\n3\n2\n1\n0\n3\n1000\n70000\n1\n3\n4\n2\n2\n9\n3\n0\n2\n40000\n0\n",
+      "required_substrings": [
+        "TRX261201-001",
+        "TRX261201-002",
+        "Promo Hari Raya",
+        "Rp 66.400",
+        "Rp 37.395",
+        "Rp 103.795"
+      ],
+      "expected_numbers": {
+        "session1_total_tagihan": 77400,
+        "session1_potongan_promo": 10000,
+        "session1_setelah_promo": 67400,
+        "session1_redeem_potongan": 1000,
+        "session1_total_akhir": 66400,
+        "session1_change": 3600,
+        "pak_andi_saldo_akhir": 864,
+        "session2_total_tagihan": 40275,
+        "session2_potongan_promo": 2880,
+        "session2_total_akhir": 37395,
+        "session2_change": 2605,
+        "mba_rina_saldo_akhir": 373,
+        "total_omset": 103795,
+        "stok_akhir": {
+          "BRG13": 27,
+          "BRG06": 27,
+          "BRG17": 39,
+          "BRG12": 100
+        }
+      },
+      "expected_receipts": [
+        "struk_TRX261201-001.txt",
+        "struk_TRX261201-002.txt"
+      ]
+    },
+    {
+      "id": "TS-DEFENSIVE",
+      "stdin": "99\n1\n0\n4\n9\n4\n8\nBRG99\n3\n99\n3\n0\n3\n3\n0\n99\nabc\n4\n-100\n10000\n31925\n0\n",
+      "required_substrings": [
+        "TRX261201-001",
+        "Promo Bundling",
+        "Rp 31.925"
+      ],
+      "expected_numbers": {
+        "session1_total_tagihan": 34425,
+        "session1_potongan_promo": 2500,
+        "session1_total_akhir": 31925,
+        "total_omset": 31925,
+        "stok_akhir": {
+          "BRG13": 30,
+          "BRG06": 30,
+          "BRG17": 37,
+          "BRG12": 100
+        }
+      },
+      "expected_receipts": [
+        "struk_TRX261201-001.txt"
+      ]
+    }
+  ],
+  "missing_code_mahasiswa": [
+    "TGS-3D20-01: Tambah atribut satuan_<NPM> + ekspansi katalog menjadi 10 barang acak",
+    "TGS-3D20-02: Buat class PromoAkhirBulan_<NPM> implements StrategiPromo (potongan 5000 jika jenis item >= 2 dan total >= 40000)",
+    "TGS-3D20-03: Daftarkan PromoAkhirBulan_<NPM> sebagai pilihan promo ke-5 di Kasir",
+    "TGS-3D20-04: Watermarking biodata asli & verifikasi"
+  ],
+  "master_items_dosen": [
+    {
+      "no": 1,
+      "kode": "BRG13",
+      "nama": "Kecap Manis Botol 600 ml",
+      "kategori": "Bumbu Dapur",
+      "subclass": "BarangKonsumsi",
+      "harga_normal": 21000,
+      "harga_jual": 21000,
+      "stok": 30,
+      "info": "20-10-2027",
+      "status_jual": "LAYAK"
+    },
+    {
+      "no": 2,
+      "kode": "BRG06",
+      "nama": "Kopi Bubuk Robusta Lampung 250 g",
+      "kategori": "Minuman",
+      "subclass": "BarangKonsumsi",
+      "harga_normal": 18000,
+      "harga_jual": 14400,
+      "stok": 30,
+      "info": "10-12-2026",
+      "status_jual": "DISKON 20%"
+    },
+    {
+      "no": 3,
+      "kode": "BRG17",
+      "nama": "Pasta Gigi Perlindungan Enamel 120 g",
+      "kategori": "Perlengkapan Mandi",
+      "subclass": "BarangRumahTangga",
+      "harga_normal": 13500,
+      "harga_jual": 11475,
+      "stok": 40,
+      "info": "RUSAK_RINGAN",
+      "status_jual": "DISKON 15%"
+    },
+    {
+      "no": 4,
+      "kode": "BRG12",
+      "nama": "Mie Instan Goreng Spesial 85 g",
+      "kategori": "Makanan Cepat Saji",
+      "subclass": "BarangKonsumsi",
+      "harga_normal": 3500,
+      "harga_jual": 3500,
+      "stok": 100,
+      "info": "01-11-2026",
+      "status_jual": "TIDAK LAYAK"
+    }
+  ]
+}

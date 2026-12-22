@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Susu Kental Manis Putih 370 g">
+  <defs>
+    <linearGradient id="bg-BRG08" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="sheen-BRG08" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="150" rx="12" fill="url(#bg-BRG08)"/>
+  <circle cx="204" cy="24" r="34" fill="#1d4ed8" opacity="0.10"/>
+  <circle cx="30" cy="134" r="28" fill="#1d4ed8" opacity="0.08"/>
+  <ellipse cx="120" cy="128" rx="64" ry="8" fill="#1f1617" opacity="0.12"/>
+  <ellipse cx="120" cy="36" rx="34" ry="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="86" y="36" width="68" height="84" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+  <ellipse cx="120" cy="120" rx="34" ry="7" fill="#1e40af" stroke="#1e3a8a" stroke-width="1.5"/>
+  <rect x="88" y="54" width="64" height="46" fill="#ffffff"/>
+  <path d="M120 60 C120 60, 130 71, 130 76 A10 10 0 1 1 110 76 C110 71, 120 60, 120 60 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="120" y="92" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="800" fill="#1e3a8a" text-anchor="middle">SUSU SKM</text>
+  <text x="120" y="114" font-family="Segoe UI,Arial,sans-serif" font-size="7.2" font-weight="700" fill="#fde047" text-anchor="middle">370 g PUTIH</text>
+  <rect x="10" y="10" width="46" height="18" rx="9" fill="#ffffff" fill-opacity="0.88"/>
+  <text x="33" y="22.5" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" font-weight="700" fill="#5e4d4f" text-anchor="middle">BRG08</text>
+</svg>

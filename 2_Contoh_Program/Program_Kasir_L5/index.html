@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portal Pemilih Aplikasi Web Seri 4 — Studi Kasus Kasir Warung Makmur Jaya (PBO 2026)">
+  <title>Portal Seri 4 — Kumpulan Website Kasir Warung Makmur Jaya (PBO 2026)</title>
+  <style>
+    :root {
+      --primary: #a6192e;
+      --primary-dark: #7d1122;
+      --primary-soft: #fdf2f4;
+      --primary-border: #e7bcc3;
+      --gold: #eab308;
+      --gold-soft: #fef9c3;
+      --gold-deep: #854d0e;
+      --gold-border: #facc15;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --ok-border: #86efac;
+      --bg: #f6f2f2;
+      --surface: #ffffff;
+      --surface-alt: #faf6f6;
+      --text: #1f1516;
+      --text-muted: #5c4b4e;
+      --border: #e5dadc;
+      --border-strong: #d4c1c5;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 2px 8px rgba(31, 21, 22, 0.06);
+      --shadow-lg: 0 10px 26px rgba(125, 17, 34, 0.14);
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* HEADER */
+    .portal-header {
+      background: linear-gradient(135deg, #6e0f1d 0%, var(--primary) 55%, #b91c34 100%);
+      color: #ffffff;
+      border-bottom: 4px solid var(--gold);
+      padding: 26px 0 24px;
+      box-shadow: 0 4px 14px rgba(31, 21, 22, 0.18);
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .badge-top {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(234, 179, 8, 0.2);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fef9c3;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+    .portal-header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.2;
+    }
+    .portal-header p {
+      margin: 0;
+      max-width: 680px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .identity-chip {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      min-width: 190px;
+      text-align: right;
+    }
+    .identity-chip span {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #fef08a;
+    }
+    .identity-chip strong { font-size: 14px; }
+
+    /* MAIN */
+    main {
+      flex: 1;
+      padding: 22px 0 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .notice-box {
+      background: var(--gold-soft);
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--gold-deep);
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .search-box {
+      flex: 1 1 260px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .search-box input:focus {
+      outline: 2px solid var(--primary-border);
+      border-color: var(--primary);
+    }
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .tab-btn:hover { background: var(--primary-soft); border-color: var(--primary-border); }
+    .tab-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .count-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* CARDS */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .ver-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .ver-card.is-ready {
+      border-color: var(--primary-border);
+      background: linear-gradient(180deg, #ffffff 0%, #fffafb 100%);
+    }
+    .ver-card.is-ready:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--primary);
+    }
+    .ver-card.is-planned {
+      opacity: 0.88;
+      border-style: dashed;
+      background: var(--surface-alt);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ver-code {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.3px;
+    }
+    .ver-card.is-planned .ver-code {
+      background: var(--text-muted);
+    }
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .status-pill.ready {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+    }
+    .status-pill.planned {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-deep);
+    }
+    .ver-card h2 {
+      margin: 0;
+      font-size: 16.5px;
+      line-height: 1.3;
+    }
+    .ver-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-color: var(--primary-border);
+    }
+    .btn-secondary:hover { background: var(--primary-soft); }
+    .btn-disabled {
+      background: #ece6e7;
+      color: var(--text-muted);
+      border-color: var(--border);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+    .hidden { display: none !important; }
+
+    /* FOOTER */
+    .portal-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .footer-inner a {
+      color: var(--primary-dark);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* BACK TO TOP */
+    .btn-back-to-top {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: var(--shadow-lg);
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 900;
+    }
+    .btn-back-to-top.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="portal-header">
+    <div class="container header-inner">
+      <div>
+        <span class="badge-top">PBO 2026 &middot; SERI 4 &middot; CONTOH REFERENSI UTUH</span>
+        <h1>Portal Website Kasir — Warung Makmur Jaya</h1>
+        <p>Pilih varian website atau aplikasi visual Seri 4 yang ingin dibuka. Seluruh modul dirancang <strong>100% tanpa tugas wajib mahasiswa</strong> sebagai referensi belajar &amp; bahan perbandingan arsitektur.</p>
+      </div>
+      <div class="identity-chip">
+        <span>Pengembang Materi</span>
+        <strong>Rakhmat Dedi G</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="notice-box" role="note">
+      <strong>Cara menggunakan portal ini:</strong> Klik <strong>Buka Aplikasi</strong> pada kartu berstatus <strong>Siap Dibuka</strong> (berfungsi offline lewat <code>file://</code> maupun langsung di <strong>GitHub Pages</strong>). Cabang Native CSS diberi label <strong><code>4a1</code></strong> (folder tetap <code>4a/</code> agar tautan lama tidak rusak) supaya urut dengan <strong><code>4a2</code></strong> dan <strong><code>4a3</code></strong>. Daftar varian cukup ditambah di array <code>SERI4_VERSIONS</code> pada berkas ini setiap kali versi baru (<code>4b1</code>–<code>4b3</code>, <code>4c</code>) selesai dibangun.
+    </section>
+
+    <section class="controls-panel no-print" aria-label="Pencarian dan filter varian website">
+      <div class="search-box">
+        <input type="search" id="portalSearch" placeholder="Cari versi atau teknologi: 4a, bootstrap, tailwind, php, flask, node, sqlite..." autocomplete="off" aria-label="Cari varian Seri 4">
+      </div>
+      <div class="tab-row" role="tablist" aria-label="Filter kategori varian">
+        <button type="button" class="tab-btn is-active" data-filter="SEMUA" role="tab" aria-selected="true">Semua</button>
+        <button type="button" class="tab-btn" data-filter="READY" role="tab" aria-selected="false">Siap Dibuka</button>
+        <button type="button" class="tab-btn" data-filter="FRONTEND" role="tab" aria-selected="false">Frontend Web</button>
+        <button type="button" class="tab-btn" data-filter="FULLSTACK" role="tab" aria-selected="false">Fullstack SQLite</button>
+        <button type="button" class="tab-btn" data-filter="MOBILE" role="tab" aria-selected="false">Mobile</button>
+      </div>
+      <span class="count-badge" id="portalCount">7 / 7 varian</span>
+    </section>
+
+    <section id="portalGrid" class="cards-grid" aria-live="polite"></section>
+    <div id="portalEmpty" class="empty-state hidden">
+      <strong>Varian tidak ditemukan.</strong> Coba kata kunci lain seperti <code>4a</code>, <code>oop</code>, <code>sqlite</code>, atau klik tab <strong>Semua</strong>.
+    </div>
+  </main>
+
+  <footer class="portal-footer">
+    <div class="container footer-inner">
+      <span><strong>PBO 2026 &middot; Program_Kasir_L5</strong> &middot; Portal Pemilih Aplikasi Web Seri 4 (Zero-Build, 100% Offline)</span>
+      <span><a href="../README.md">Katalog 38 Versi</a> &middot; <a href="../../README.md">Beranda Repositori</a></span>
+    </div>
+  </footer>
+
+  <button type="button" id="btnBackToTop" class="btn-back-to-top no-print" aria-label="Kembali ke atas" title="Kembali ke atas">&uarr;</button>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * Satu sumber data daftar website/aplikasi Seri 4.
+       * Untuk menambah versi baru di kemudian hari, cukup ubah status -> "ready"
+       * atau tambahkan objek baru di array ini (tanpa mengubah kode render di bawah).
+       */
+      const SERI4_VERSIONS = [
+        {
+          kode: "4a1",
+          judul: "Web Frontend Murni — Native / Vanilla CSS (Folder 4a/)",
+          kategori: "FRONTEND",
+          status: "ready",
+          ringkasan: "Client-Side MVC tanpa server & tanpa build (folder fisik tetap 4a/ agar URL lama utuh): 20 produk BRG01–BRG20 (+SVG), scroll mandiri etalase sejajar kasir, hover wheel scroll otomatis, 5 pelanggan (Umum default & Bu Dewi 12.500 poin), kembalian live, riwayat 7 kolom + filter waktu localStorage, ekspor nota .txt.",
+          tags: ["HTML5", "CSS3 Native", "ES6+ JS", "OOP + FP", "localStorage", "GitHub Pages"],
+          url: "./4a/index.html",
+          penjelasanUrl: "./4a/penjelasan.html",
+          readmeUrl: "./4a/README.md"
+        },
+        {
+          kode: "4a2",
+          judul: "Web Frontend — Cabang Bootstrap 5 Lokal",
+          kategori: "FRONTEND",
+          status: "ready",
+          ringkasan: "Varian UI memakai framework CSS Bootstrap 5.3.3 (vendor offline lokal) yang berbagi logika Model/Controller OOP + FP yang sama persis dengan Versi 4a1 (folder 4a/). Penyimpanan localStorage terpisah (wmj_v4a2_*).",
+          tags: ["Bootstrap 5", "Offline Vendor", "OOP + FP", "localStorage"],
+          url: "./4a2/index.html",
+          penjelasanUrl: "./4a2/penjelasan.html",
+          readmeUrl: "./4a2/README.md"
+        },
+        {
+          kode: "4a3",
+          judul: "Web Frontend — Cabang Tailwind CSS Statis",
+          kategori: "FRONTEND",
+          status: "ready",
+          ringkasan: "Varian UI utility-first kompatibel Tailwind CSS v3.4 (bundle CSS statis offline tanpa Play CDN JS) yang berbagi logika Model/Controller OOP + FP yang sama persis dengan Versi 4a1 (folder 4a/). Penyimpanan localStorage terpisah (wmj_v4a3_*).",
+          tags: ["Tailwind CSS", "Utility-First", "OOP + FP", "localStorage"],
+          url: "./4a3/index.html",
+          penjelasanUrl: "./4a3/penjelasan.html",
+          readmeUrl: "./4a3/README.md"
+        },
+        {
+          kode: "4b1",
+          judul: "Web Fullstack — PHP Native + SQLite",
+          kategori: "FULLSTACK",
+          status: "planned",
+          ringkasan: "Split MVC dengan backend REST API JSON berbasis PHP Native & PDO SQLite. Memakai kontrak API dan frontend yang sama dengan 4b2 & 4b3.",
+          tags: ["PHP 8.2+", "PDO SQLite", "REST API JSON", "Split MVC"],
+          url: ""
+        },
+        {
+          kode: "4b2",
+          judul: "Web Fullstack — Python (Flask) + SQLite",
+          kategori: "FULLSTACK",
+          status: "planned",
+          ringkasan: "Split MVC dengan backend REST API JSON berbasis Python Flask & sqlite3. Memakai kontrak API dan frontend yang sama dengan 4b1 & 4b3.",
+          tags: ["Python", "Flask", "sqlite3", "REST API JSON"],
+          url: ""
+        },
+        {
+          kode: "4b3",
+          judul: "Web Fullstack — Node.js + SQLite",
+          kategori: "FULLSTACK",
+          status: "planned",
+          ringkasan: "Split MVC dengan backend REST API JSON berbasis JavaScript (Node.js) & SQLite. Memakai kontrak API dan frontend yang sama dengan 4b1 & 4b2.",
+          tags: ["Node.js", "SQLite", "REST API JSON", "Split MVC"],
+          url: ""
+        },
+        {
+          kode: "4c",
+          judul: "Mobile / Cross-Platform (Desktop GUI di-skip)",
+          kategori: "MOBILE",
+          status: "planned",
+          ringkasan: "Penutup ekosistem aplikasi visual untuk perangkat seluler (pilihan bahasa: Kotlin Jetpack Compose, Flutter, React Native, atau PWA dari 4a).",
+          tags: ["Mobile", "Cross-Platform", "PWA"],
+          url: ""
+        }
+      ];
+
+      const grid = document.getElementById("portalGrid");
+      const emptyEl = document.getElementById("portalEmpty");
+      const countEl = document.getElementById("portalCount");
+      const searchEl = document.getElementById("portalSearch");
+      const tabs = Array.from(document.querySelectorAll(".tab-btn"));
+      const btnTop = document.getElementById("btnBackToTop");
+
+      let activeFilter = "SEMUA";
+
+      const escapeHtml = (s) =>
+        String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
+      function renderCards() {
+        const kw = searchEl.value.trim().toLowerCase();
+        const filtered = SERI4_VERSIONS.filter((v) => {
+          const matchTab =
+            activeFilter === "SEMUA" ||
+            (activeFilter === "READY" && v.status === "ready") ||
+            v.kategori === activeFilter;
+          const hay = (v.kode + " " + v.judul + " " + v.ringkasan + " " + v.tags.join(" ")).toLowerCase();
+          return matchTab && (kw === "" || hay.includes(kw));
+        });
+
+        countEl.textContent = filtered.length + " / " + SERI4_VERSIONS.length + " varian";
+        emptyEl.classList.toggle("hidden", filtered.length > 0);
+
+        grid.innerHTML = filtered
+          .map((v) => {
+            const isReady = v.status === "ready";
+            const statusHtml = isReady
+              ? '<span class="status-pill ready">Siap Dibuka</span>'
+              : '<span class="status-pill planned">Segera Hadir</span>';
+            const tagsHtml = v.tags.map((t) => '<span class="tag">' + escapeHtml(t) + "</span>").join("");
+            const actionsHtml = isReady
+              ? '<a class="btn btn-primary" href="' + escapeHtml(v.url) + '">Buka Aplikasi &rarr;</a>' +
+                (v.penjelasanUrl ? '<a class="btn btn-secondary" href="' + escapeHtml(v.penjelasanUrl) + '">Penjelasan Kode</a>' : "") +
+                (v.readmeUrl ? '<a class="btn btn-secondary" href="' + escapeHtml(v.readmeUrl) + '">README</a>' : "")
+              : '<span class="btn btn-disabled" aria-disabled="true">Belum Tersedia</span>';
+
+            return (
+              '<article class="ver-card ' + (isReady ? "is-ready" : "is-planned") + '">' +
+                '<div class="card-top">' +
+                  '<span class="ver-code">Versi ' + escapeHtml(v.kode) + "</span>" +
+                  statusHtml +
+                "</div>" +
+                "<h2>" + escapeHtml(v.judul) + "</h2>" +
+                "<p>" + escapeHtml(v.ringkasan) + "</p>" +
+                '<div class="tag-row">' + tagsHtml + "</div>" +
+                '<div class="card-actions">' + actionsHtml + "</div>" +
+              "</article>"
+            );
+          })
+          .join("");
+      }
+
+      searchEl.addEventListener("input", renderCards);
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.getAttribute("data-filter") || "SEMUA";
+          tabs.forEach((t) => {
+            const act = t === btn;
+            t.classList.toggle("is-active", act);
+            t.setAttribute("aria-selected", String(act));
+          });
+          renderCards();
+        });
+      });
+
+      const toggleTop = () => btnTop.classList.toggle("is-visible", window.scrollY > 160);
+      window.addEventListener("scroll", toggleTop, { passive: true });
+      btnTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      toggleTop();
+
+      renderCards();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aplikasi Kasir Warung Makmur Jaya Versi 4a1 (folder 4a/) — Contoh Referensi Utuh OOP Class + Functional Programming + Client-Side MVC (PBO 2026)">
+  <title>Kasir Warung Makmur Jaya — Versi 4a1 (Native CSS • OOP + Functional Programming)</title>
+  <!-- Path relatif "./" wajib agar aman dibuka offline (file://) maupun di-host di GitHub Pages -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- ===================================================================== -->
+  <!-- VIEW (MVC): HEADER IDENTITAS & RINGKASAN ARSITEKTUR                   -->
+  <!-- ===================================================================== -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <div class="brand-badge">PBO 2026 • VERSI 4a1 (NATIVE CSS) • CONTOH REFERENSI UTUH</div>
+        <h1>Warung Makmur Jaya</h1>
+        <p class="brand-subtitle">
+          Jl. ZA. Pagar Alam No. 9–11, Labuhan Ratu, Kedaton, Bandar Lampung &middot;
+          <strong>Tanggal Shift:</strong> <span id="shiftDateLabel">01-12-2026</span>
+        </p>
+      </div>
+      <div class="header-meta">
+        <div class="identity-chip">
+          <span class="chip-label">Pengembang Materi</span>
+          <strong id="devIdentityLabel">Rakhmat Dedi G</strong>
+        </div>
+        <div class="header-actions">
+          <a href="../index.html" class="btn btn-outline-light btn-sm" title="Kembali ke Portal Pemilih Website Seri 4">&larr; Portal Seri 4</a>
+          <button type="button" id="btnToggleLearning" class="btn btn-gold-pill btn-sm" aria-pressed="true" title="Tampilkan atau sembunyikan label fungsi, hint belajar, dan Peta Paradigma Kode">Mode Belajar: ON</button>
+          <a href="#peta-paradigma" id="navParadigmaLink" class="btn btn-outline-light btn-sm learn-chip-inline">Peta OOP vs FP</a>
+          <a href="./penjelasan.html" class="btn btn-outline-light btn-sm learn-chip-inline">Penjelasan Kode</a>
+          <button type="button" id="btnResetDemo" class="btn btn-warn-soft btn-sm">Reset Data Demo</button>
+        </div>
+      </div>
+    </div>
+    <!-- Panel konfirmasi reset inline (tanpa confirm()/alert() bawaan browser) -->
+    <div id="resetConfirmBar" class="reset-confirm-bar hidden" role="alertdialog" aria-label="Konfirmasi reset data demo" aria-live="polite">
+      <div class="container reset-confirm-inner">
+        <span>Kembalikan seluruh stok 20 barang, poin member, dan riwayat transaksi ke kondisi awal demo?</span>
+        <div class="reset-confirm-actions">
+          <button type="button" id="btnConfirmReset" class="btn btn-danger btn-sm">Ya, Reset Sekarang</button>
+          <button type="button" id="btnCancelReset" class="btn btn-ghost-light btn-sm">Batal</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- ================================================================= -->
+    <!-- BAGIAN 1: KARTU STATISTIK DASHBOARD                               -->
+    <!-- ================================================================= -->
+    <section class="stats-grid no-print" aria-label="Ringkasan Statistik Katalog dan Shift">
+      <article class="stat-card">
+        <div class="stat-head">
+          <span class="stat-label">Katalog Produk &amp; Stok</span>
+          <button type="button" class="hint-trigger" data-stat-hint="katalog" aria-label="Penjelasan kartu Katalog Produk dan Stok">?</button>
+        </div>
+        <strong class="stat-value" id="statTotalProduk">20 produk</strong>
+        <span class="stat-note">
+          <span id="statTotalStok">0 unit stok total</span>
+          <button type="button" class="learn-chip" data-learn="fp-ringkasan-katalog">reduce()</button>
+        </span>
+      </article>
+      <article class="stat-card">
+        <div class="stat-head">
+          <span class="stat-label">Status Kelayakan Jual</span>
+          <button type="button" class="hint-trigger" data-stat-hint="status" aria-label="Penjelasan kartu Status Kelayakan Jual">?</button>
+        </div>
+        <strong class="stat-value" id="statLayakCount">0 layak</strong>
+        <span class="stat-note">
+          <span id="statStatusRincian">0 diskon • 0 tidak layak</span>
+          <button type="button" class="learn-chip" data-learn="oop-barang">isLayakJual()</button>
+        </span>
+      </article>
+      <article class="stat-card stat-card-accent">
+        <div class="stat-head">
+          <span class="stat-label">Potensi Hemat Promo</span>
+          <button type="button" class="hint-trigger" data-stat-hint="hemat" aria-label="Penjelasan kartu Potensi Hemat Promo">?</button>
+        </div>
+        <strong class="stat-value" id="statPotensiHemat">Rp 0</strong>
+        <span class="stat-note">
+          <span id="statPotensiNote">Total hemat jika beli 1 unit dari tiap produk diskon</span>
+          <button type="button" class="learn-chip" data-learn="fp-potensi-hemat">hitungTotalPotensiHematFP()</button>
+        </span>
+      </article>
+      <article class="stat-card stat-card-primary">
+        <div class="stat-head">
+          <span class="stat-label">Omset Shift Tersimpan</span>
+          <button type="button" class="hint-trigger" data-stat-hint="omset" aria-label="Penjelasan kartu Omset Shift Tersimpan">?</button>
+        </div>
+        <strong class="stat-value" id="statOmsetShift">Rp 0</strong>
+        <span class="stat-note">
+          <span id="statJumlahTrx">0 transaksi tersimpan</span>
+          <button type="button" class="learn-chip" data-learn="fp-omset-shift">hitungOmsetShiftFP()</button>
+        </span>
+      </article>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- BAGIAN 2: WORKSPACE UTAMA (ETALASE 20 BARANG + PANEL KASIR)       -->
+    <!-- ================================================================= -->
+    <div class="pos-workspace">
+      <!-- KOLOM KIRI: FILTER, PENCARIAN, & ETALASE 20 PRODUK -->
+      <section class="panel etalase-panel no-print" aria-labelledby="headingEtalase">
+        <div class="panel-header">
+          <div>
+            <h2 id="headingEtalase">Etalase Produk (BRG01–BRG20)</h2>
+            <p class="panel-subtitle">
+              Klik <strong>+ Tambah</strong> untuk memasukkan item ke keranjang.
+              <button type="button" class="learn-chip" data-learn="fp-filter-pipeline">filterBarangTersediaFP()</button>
+            </p>
+          </div>
+          <span class="result-badge" id="resultCountBadge">20 / 20 tampil</span>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-field filter-search">
+            <label for="searchInput">Cari Kode / Nama Barang</label>
+            <input type="search" id="searchInput" placeholder="Contoh: galon, telur, BRG18..." autocomplete="off">
+          </div>
+          <div class="filter-field">
+            <label for="kategoriSelect">Filter Kategori</label>
+            <select id="kategoriSelect">
+              <option value="SEMUA">Semua Kategori</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="statusSelect">Filter Status Jual</label>
+            <select id="statusSelect">
+              <option value="SEMUA">Semua Status</option>
+              <option value="LAYAK">Layak (Harga Normal)</option>
+              <option value="DISKON">Diskon Kondisi (15% / 20%)</option>
+              <option value="TIDAK_LAYAK">Tidak Layak (Ditolak)</option>
+            </select>
+          </div>
+          <div class="filter-field filter-reset">
+            <span class="filter-spacer" aria-hidden="true">&nbsp;</span>
+            <button type="button" id="btnResetFilter" class="btn btn-secondary btn-block">Reset Filter</button>
+          </div>
+        </div>
+
+        <div class="etalase-scroll-region">
+          <div id="etalaseGrid" class="product-grid" aria-live="polite"></div>
+          <div id="etalaseEmpty" class="empty-state hidden">
+            <strong>Produk tidak ditemukan.</strong>
+            <p>Tidak ada barang yang cocok dengan kata kunci atau filter aktif. Klik <em>Reset Filter</em> untuk menampilkan seluruh 20 produk.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- KOLOM KANAN: KERANJANG, PROMO, REDEEM POIN, PEMBAYARAN -->
+      <aside class="panel kasir-panel no-print" aria-labelledby="headingKasir">
+        <div class="panel-header">
+          <div>
+            <h2 id="headingKasir">Kasir &amp; Keranjang</h2>
+            <p class="panel-subtitle">No. berikutnya: <strong id="nextTrxNo">TRX261201-001</strong></p>
+          </div>
+          <button type="button" id="btnClearCart" class="btn btn-text-danger btn-sm">Kosongkan</button>
+        </div>
+
+        <div class="form-group">
+          <label for="pelangganSelect">
+            Pilih Pelanggan
+            <button type="button" class="learn-chip" data-learn="oop-pelanggan">Pelanggan</button>
+          </label>
+          <select id="pelangganSelect"></select>
+          <small class="field-hint" id="pelangganInfoHint">Memuat data pelanggan...</small>
+        </div>
+
+        <div class="cart-box">
+          <div class="cart-box-header">
+            <span>Daftar Belanja</span>
+            <span id="cartItemSummary">0 baris (0 unit)</span>
+          </div>
+          <div id="cartList" class="cart-list">
+            <p class="cart-empty">Keranjang masih kosong. Pilih barang dari etalase di sebelah kiri.</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="promoSelect">
+            Strategi Promo
+            <button type="button" class="learn-chip" data-learn="oop-promo">StrategiPromo</button>
+          </label>
+          <select id="promoSelect"></select>
+          <small class="field-hint" id="promoDescHint"></small>
+        </div>
+
+        <div class="form-group" id="redeemGroup">
+          <label for="redeemInput">Redeem Poin Member (min. 1.000 poin; 1 poin = Rp 1)</label>
+          <div class="inline-input-row">
+            <input type="text" id="redeemInput" class="num-input" inputmode="numeric" autocomplete="off" maxlength="15" value="" placeholder="0 (min. 1.000)" aria-label="Jumlah poin member yang diredeem">
+            <button type="button" id="btnMaxRedeem" class="btn btn-secondary btn-sm">Pakai Maks</button>
+          </div>
+          <small class="field-hint" id="redeemHint">Hanya berlaku untuk pelanggan tipe Member dengan saldo &ge; 1.000 poin.</small>
+        </div>
+
+        <div class="totals-box">
+          <div class="total-row">
+            <span>Subtotal Barang</span>
+            <span id="sumSubtotal">Rp 0</span>
+          </div>
+          <div class="total-row total-discount">
+            <span>Potongan Promo</span>
+            <span id="sumPromo">-Rp 0</span>
+          </div>
+          <div class="total-row total-discount">
+            <span>Potongan Redeem Poin</span>
+            <span id="sumRedeem">-Rp 0</span>
+          </div>
+          <div class="total-row total-grand">
+            <span>Total Tagihan Akhir</span>
+            <strong id="sumAkhir">Rp 0</strong>
+          </div>
+          <div class="total-row total-poin">
+            <span>Estimasi Poin Didapat</span>
+            <span id="sumEstimasiPoin">0 poin</span>
+          </div>
+          <div class="total-row total-change" id="rowEstimasiKembalian" aria-live="polite">
+            <span id="lblKembalian">Estimasi Kembalian</span>
+            <strong id="sumKembalian">-</strong>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bayarInput">
+            Uang Tunai Dibayar (Rp)
+            <button type="button" class="learn-chip" data-learn="fp-format-parse">parseAngkaBulatFP()</button>
+          </label>
+          <input type="text" id="bayarInput" class="num-input" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Contoh: 75.000" aria-label="Uang tunai dibayar dalam Rupiah">
+          <div class="quick-pay-row">
+            <button type="button" class="btn btn-chip" data-pay="EXACT">Uang Pas</button>
+            <button type="button" class="btn btn-chip" data-pay="50000">50 rb</button>
+            <button type="button" class="btn btn-chip" data-pay="75000">75 rb</button>
+            <button type="button" class="btn btn-chip" data-pay="100000">100 rb</button>
+          </div>
+        </div>
+
+        <button type="button" id="btnCheckout" class="btn btn-primary btn-block btn-lg">
+          Bayar &amp; Simpan Transaksi
+        </button>
+      </aside>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- BAGIAN 3: PRATINJAU STRUK RESMI & RIWAYAT TRANSAKSI (localStorage)-->
+    <!-- ================================================================= -->
+    <div class="bottom-grid">
+      <section class="panel receipt-panel" aria-labelledby="headingStruk">
+        <div class="panel-header no-print">
+          <div>
+            <h2 id="headingStruk">Pratinjau Nota Resmi</h2>
+            <p class="panel-subtitle">
+              Format nota sama persis dengan berkas unduhan <code>.txt</code> dan hasil cetak.
+              <button type="button" class="learn-chip" data-learn="oop-transaksi">buildStrukTeks()</button>
+            </p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" id="btnDownloadTxt" class="btn btn-primary btn-sm" disabled>Unduh Nota .txt</button>
+            <button type="button" id="btnPrintStruk" class="btn btn-secondary btn-sm" disabled>Cetak Struk</button>
+          </div>
+        </div>
+        <pre id="receiptPreview" class="receipt-paper">Belum ada nota yang ditampilkan.
+Klik "Bayar &amp; Simpan Transaksi" setelah pembayaran,
+atau klik tombol "Lihat" pada Riwayat Transaksi.</pre>
+      </section>
+
+      <section class="panel history-panel no-print" aria-labelledby="headingRiwayat">
+        <div class="panel-header">
+          <div>
+            <h2 id="headingRiwayat">Riwayat Transaksi</h2>
+            <p class="panel-subtitle">
+              Tersimpan otomatis di browser (tidak hilang saat halaman dimuat ulang).
+              <button type="button" class="learn-chip" data-learn="fp-urut-riwayat">urutkanRiwayatTerbaruFP()</button>
+              <button type="button" class="learn-chip" data-learn="oop-storage">localStorage</button>
+            </p>
+          </div>
+          <span class="result-badge" id="historyCountBadge">0 transaksi</span>
+        </div>
+        <div class="hist-filter-bar">
+          <div class="filter-field">
+            <label for="histTimeFilter">Filter Waktu</label>
+            <select id="histTimeFilter" aria-label="Filter riwayat transaksi berdasarkan waktu">
+              <option value="SEMUA">Semua Waktu</option>
+              <option value="HARI_INI">Hari Ini</option>
+              <option value="MINGGU_INI">Minggu Ini</option>
+              <option value="BULAN_INI">Bulan Ini</option>
+              <option value="PERIODE">Periode (Tanggal)</option>
+            </select>
+          </div>
+          <div id="histDateRangeRow" class="hist-date-range hidden">
+            <div class="filter-field">
+              <label for="histDateStart">Tanggal Awal</label>
+              <input type="date" id="histDateStart" aria-label="Tanggal awal periode riwayat">
+            </div>
+            <div class="filter-field">
+              <label for="histDateEnd">Tanggal Akhir</label>
+              <input type="date" id="histDateEnd" aria-label="Tanggal akhir periode riwayat">
+            </div>
+          </div>
+          <div class="filter-field hist-reset-field">
+            <span class="filter-spacer" aria-hidden="true">&nbsp;</span>
+            <button type="button" id="btnResetHistFilter" class="btn btn-secondary btn-sm">Reset</button>
+          </div>
+        </div>
+        <div id="historyTableWrap" class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="center">No.</th>
+                <th>No. Nota</th>
+                <th>Waktu</th>
+                <th>Pelanggan</th>
+                <th>Promo</th>
+                <th class="num">Total Akhir</th>
+                <th class="center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="7" class="table-empty">Belum ada transaksi tersimpan.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- BAGIAN 4: PETA TEORI (DEFAULT MINIMIZE • HANYA ALAT BELAJAR)      -->
+    <!-- ================================================================= -->
+    <section id="peta-paradigma" class="panel theory-panel no-print" aria-labelledby="headingTeori">
+      <div class="panel-header paradigma-header">
+        <div>
+          <div class="learn-meta-row">
+            <span class="learn-only-badge">Alat Bantu Belajar • Tidak Wajib di Web Asli</span>
+          </div>
+          <h2 id="headingTeori">Peta Paradigma Kode: OOP vs Functional Programming vs MVC</h2>
+          <p class="panel-subtitle">Lipat atau buka untuk mencari konsep &amp; mengklik tautan langsung menuju cuplikan kode + nomor baris aktual di <a href="./penjelasan.html" class="inline-doc-link">penjelasan.html</a>.</p>
+        </div>
+        <div class="panel-actions">
+          <a href="./penjelasan.html" class="btn btn-secondary btn-sm">Halaman Penjelasan &rarr;</a>
+          <button type="button" id="btnToggleParadigma" class="btn btn-primary btn-sm" aria-expanded="false" aria-controls="paradigmaBody">
+            Buka Peta Paradigma &#9660;
+          </button>
+        </div>
+      </div>
+
+      <div id="paradigmaBody" class="paradigma-body hidden">
+        <div class="learn-only-banner" role="note">
+          <strong>Penting agar tidak salah paham:</strong> Panel ini, seluruh chip nama fungsi bergaris putus-putus, hint <code>?</code>, dan halaman <a href="./penjelasan.html" class="inline-doc-link">penjelasan.html</a> <strong>hanyalah sarana pembelajaran tambahan</strong>. Saat Anda mengembangkan website kasir sungguhan untuk pengguna akhir, <strong>bagian ini tidak perlu dibuat atau ditampilkan</strong>.
+        </div>
+
+        <div class="paradigma-controls-sticky">
+          <div class="paradigma-controls">
+            <input type="search" id="paradigmaSearchInput" placeholder="Cari konsep, class, fungsi, atau baris (Enter = Berikutnya): filter, dis, promo, localStorage..." autocomplete="off" aria-label="Cari materi di Peta Paradigma Kode">
+            <span class="result-badge" id="paradigmaCountBadge">12 / 12 poin</span>
+            <button type="button" id="btnResetParadigmaSearch" class="btn btn-secondary btn-sm">Reset</button>
+          </div>
+          <div id="paradigmaSearchNavBar" class="guide-search-nav hidden" aria-live="polite">
+            <span id="paradigmaMatchText"><strong>0 kecocokan</strong></span>
+            <span class="nav-spacer"></span>
+            <button type="button" id="btnPrevParadigmaMatch" class="btn btn-secondary btn-sm" disabled>&#9650; Sebelumnya</button>
+            <button type="button" id="btnNextParadigmaMatch" class="btn btn-primary btn-sm" disabled>&#9660; Berikutnya</button>
+          </div>
+        </div>
+
+        <div class="theory-grid" id="paradigmaGrid">
+          <article class="theory-card theory-oop" data-paradigma-card="OOP">
+            <span class="theory-tag">OOP • Object-Oriented</span>
+            <h3>Entitas Bisnis &amp; Aturan Toko</h3>
+            <p><strong>Kenapa OOP?</strong> Karena barang, pelanggan, transaksi, dan error memiliki <em>identitas</em> serta <em>state yang berubah</em> (stok berkurang, poin bertambah).</p>
+            <ul>
+              <li data-search="abstraksi guard new.target barang pelanggan diskonable cetakable strategipromo duck-typed">
+                <strong>Abstraksi &amp; Guard:</strong>
+                <a class="code-link" href="./penjelasan.html#oop-abstraksi">Diskonable / Cetakable / new.target</a>
+                <a class="code-link" href="./penjelasan.html#oop-barang">Barang</a>
+                <a class="code-link" href="./penjelasan.html#oop-pelanggan">Pelanggan</a>
+                <a class="code-link" href="./penjelasan.html#oop-promo">StrategiPromo</a>
+              </li>
+              <li data-search="enkapsulasi private field protected _stok #tanggalKadaluarsa #kondisiKemasan #poin setter validasi">
+                <strong>Enkapsulasi:</strong>
+                <a class="code-link" href="./penjelasan.html#oop-enkapsulasi">#tanggalKadaluarsa / #kondisiKemasan / #poin / _stok</a>
+              </li>
+              <li data-search="pewarisan inheritance polimorfisme override barangkonsumsi barangrumahtangga pelangganreguler pelangganmember promo">
+                <strong>Pewarisan &amp; Polimorfisme:</strong>
+                <a class="code-link" href="./penjelasan.html#oop-barang">BarangKonsumsi vs BarangRumahTangga</a>
+                <a class="code-link" href="./penjelasan.html#oop-pelanggan">PelangganReguler vs PelangganMember</a>
+                <a class="code-link" href="./penjelasan.html#oop-promo">Promo*</a>
+              </li>
+              <li data-search="custom error exception kasirerror stoktidakcukuperror barangtidaklayakjualerror pointidakcukuperror pembayarankurangerror transaksi atomik storagerepository localstorage">
+                <strong>Error, Transaksi &amp; Storage:</strong>
+                <a class="code-link" href="./penjelasan.html#oop-error">KasirError (+4)</a>
+                <a class="code-link" href="./penjelasan.html#oop-transaksi">Transaksi</a>
+                <a class="code-link" href="./penjelasan.html#oop-storage">StorageRepository</a>
+              </li>
+            </ul>
+          </article>
+
+          <article class="theory-card theory-fp" data-paradigma-card="FP">
+            <span class="theory-tag">FP • Functional Programming</span>
+            <h3>Transformasi Data Murni &amp; Statistik</h3>
+            <p><strong>Kenapa FP?</strong> Karena saat memfilter, mencari, atau menjumlahkan angka, data katalog asli <strong>tidak boleh ikut berubah</strong> (<em>immutability</em> &amp; bebas efek samping).</p>
+            <ul>
+              <li data-search="filter pencarian kategori status non-mutasi filterberdasarkankategorifp filterbarangtersediafp promojumatberkah">
+                <strong><code>.filter()</code>:</strong>
+                <a class="code-link" href="./penjelasan.html#fp-filter-kategori">filterBerdasarkanKategoriFP</a>
+                <a class="code-link" href="./penjelasan.html#fp-filter-pipeline">filterBarangTersediaFP</a>
+                <a class="code-link" href="./penjelasan.html#oop-promo">PromoJumatBerkah</a>
+              </li>
+              <li data-search="map set deduplikasi kategori label promo daftarkategoriunikfp buatdaftarlabelpromofp hitungtotalbelanjafp">
+                <strong><code>.map()</code>:</strong>
+                <a class="code-link" href="./penjelasan.html#fp-kategori-unik">daftarKategoriUnikFP</a>
+                <a class="code-link" href="./penjelasan.html#fp-label-promo">buatDaftarLabelPromoFP</a>
+                <a class="code-link" href="./penjelasan.html#fp-total-belanja">hitungTotalBelanjaFP</a>
+              </li>
+              <li data-search="reduce agregasi statistik dashboard potensi hemat ringkasan katalog omset bundling hitungtotalpotensihematfp hitungRingkasanKatalogFP agregasiqtyperskufp hitungomsetshiftfp">
+                <strong><code>.reduce()</code>:</strong>
+                <a class="code-link" href="./penjelasan.html#fp-potensi-hemat">hitungTotalPotensiHematFP</a>
+                <a class="code-link" href="./penjelasan.html#fp-ringkasan-katalog">hitungRingkasanKatalogFP</a>
+                <a class="code-link" href="./penjelasan.html#fp-agregasi-sku">agregasiQtyPerSkuFP</a>
+                <a class="code-link" href="./penjelasan.html#fp-omset-shift">hitungOmsetShiftFP</a>
+              </li>
+              <li data-search="format parser rupiah ribuan immutability sort copy spread filter waktu hari ini minggu ini bulan ini periode urutkanriwayatterbarufp parseangkabulatfp formatangkaribuan filterriwayatbywaktufp parsetanggaltrxfp formatwaktusekarangwib">
+                <strong>Formatter, Parser, Sort &amp; Filter Waktu:</strong>
+                <a class="code-link" href="./penjelasan.html#fp-format-parse">formatAngkaRibuan / parseAngkaBulatFP</a>
+                <a class="code-link" href="./penjelasan.html#fp-urut-riwayat">urutkanRiwayatTerbaruFP</a>
+                <a class="code-link" href="./penjelasan.html#fp-filter-waktu">filterRiwayatByWaktuFP</a>
+              </li>
+            </ul>
+          </article>
+
+          <article class="theory-card theory-mvc" data-paradigma-card="MVC">
+            <span class="theory-tag">MVC • Client-Side</span>
+            <h3>Pemisahan Tanggung Jawab Web</h3>
+            <p><strong>Kenapa MVC?</strong> Supaya kode tampilan HTML/CSS, aturan bisnis PBO, dan pengelola klik tombol tidak bercampur aduk dalam satu blok besar.</p>
+            <ul>
+              <li data-search="model app.js region data oop fp storagerepository">
+                <strong>Model:</strong>
+                <a class="code-link" href="./penjelasan.html#mvc-model">app.js (Model: region 1–8)</a>
+              </li>
+              <li data-search="view index.html styles.css layout css print cetak nota media print tema teknokrat">
+                <strong>View:</strong>
+                <a class="code-link" href="./penjelasan.html#mvc-view-html">index.html</a>
+                <a class="code-link" href="./penjelasan.html#mvc-view-css">styles.css</a>
+                <a class="code-link" href="./penjelasan.html#mvc-print">@media print Nota</a>
+              </li>
+              <li data-search="controller dom event listener kasirwebcontroller escapehtml xss toast unduh txt back to top btnbacktotop hover scroll otomatis wheel estimasi kembalian live nomor urut keranjang">
+                <strong>Controller &amp; UX:</strong>
+                <a class="code-link" href="./penjelasan.html#mvc-controller">KasirWebController</a>
+                <a class="code-link" href="./penjelasan.html#mvc-xss">escapeHtml</a>
+                <a class="code-link" href="./penjelasan.html#mvc-back-to-top">#btnBackToTop</a>
+                <a class="code-link" href="./penjelasan.html#mvc-hover-scroll">Hover Wheel Scroll</a>
+                <a class="code-link" href="./penjelasan.html#mvc-live-kembalian">Kembalian Live &amp; No. Urut</a>
+              </li>
+              <li data-search="4b1 4b2 4b3 php python flask node sqlite rest api server backend">
+                <strong>Transisi ke <code>4b1–4b3</code>:</strong> Model &amp; DB pindah ke server SQLite (PHP / Python Flask / Node.js) via REST API.
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <div id="paradigmaEmpty" class="empty-state hidden">
+          <strong>Materi tidak ditemukan.</strong>
+          <p>Coba kata kunci lain seperti <code>filter</code>, <code>private</code>, <code>promo</code>, <code>print</code>, atau <code>localStorage</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <p>
+        <strong>Warung Makmur Jaya — Versi 4a1 (folder 4a/)</strong> &middot;
+        Contoh Referensi Utuh (<em>Full Working Demo</em>) tanpa tugas wajib mahasiswa.
+      </p>
+      <p>Pengembang: <strong>Rakhmat Dedi G</strong> &middot; <a href="../index.html" class="inline-doc-link">Portal Seri 4</a> &middot; PBO 2026 &middot; Offline Zero-Build (HTML5 + CSS3 + ES6+ JS)</p>
+    </div>
+  </footer>
+
+  <!-- Popover hint dinamis (untuk kartu statistik & label fungsi Mode Belajar) -->
+  <div id="infoPopover" class="info-popover hidden no-print" role="dialog" aria-live="polite" aria-label="Penjelasan fitur">
+    <div class="info-popover-head">
+      <span id="popoverBadge" class="popover-badge">Info</span>
+      <strong id="popoverTitle">Judul Hint</strong>
+      <button type="button" id="btnClosePopover" class="popover-close" aria-label="Tutup hint">&times;</button>
+    </div>
+    <div id="popoverBody" class="info-popover-body"></div>
+    <div id="popoverFooter" class="info-popover-foot"></div>
+  </div>
+
+  <!-- Container notifikasi toast ramah pengguna (pengganti alert()) -->
+  <div id="toastContainer" class="toast-container no-print" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- Tombol melayang kembali ke atas (wajib untuk halaman scroll panjang, tersembunyi saat cetak) -->
+  <button type="button" id="btnBackToTop" class="btn-back-to-top no-print" aria-label="Kembali ke atas" title="Kembali ke atas">
+    &uarr;
+  </button>
+
+  <!-- Tanpa type="module" agar tetap berjalan 100% offline lewat file:// tanpa error CORS -->
+  <script src="./app.js"></script>
+</body>
+</html>

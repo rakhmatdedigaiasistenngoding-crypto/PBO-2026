@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Deterjen Bubuk Konsentrat 800 g">
+  <defs>
+    <linearGradient id="bg-BRG18" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#bfdbfe"/>
+    </linearGradient>
+    <linearGradient id="sheen-BRG18" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="150" rx="12" fill="url(#bg-BRG18)"/>
+  <circle cx="204" cy="24" r="34" fill="#1d4ed8" opacity="0.10"/>
+  <circle cx="30" cy="134" r="28" fill="#1d4ed8" opacity="0.08"/>
+  <ellipse cx="120" cy="128" rx="64" ry="8" fill="#1f1617" opacity="0.12"/>
+  <path d="M80 34 L160 34 L166 118 C166 124, 158 127, 120 127 C82 127, 74 124, 74 118 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+  <circle cx="120" cy="70" r="21" fill="#dbeafe"/>
+  <circle cx="112" cy="64" r="5" fill="#ffffff"/><circle cx="128" cy="66" r="4" fill="#ffffff"/><circle cx="121" cy="76" r="6" fill="#ffffff"/>
+  <rect x="86" y="92" width="68" height="22" rx="6" fill="#facc15"/>
+  <text x="120" y="106" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" font-weight="800" fill="#1e3a8a" text-anchor="middle">DETERJEN</text>
+  <rect x="10" y="10" width="46" height="18" rx="9" fill="#ffffff" fill-opacity="0.88"/>
+  <text x="33" y="22.5" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" font-weight="700" fill="#5e4d4f" text-anchor="middle">BRG18</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Air Mineral Galon 19 L">
+  <defs>
+    <linearGradient id="bg-BRG09" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="100%" stop-color="#cffafe"/>
+    </linearGradient>
+    <linearGradient id="sheen-BRG09" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="150" rx="12" fill="url(#bg-BRG09)"/>
+  <circle cx="204" cy="24" r="34" fill="#0891b2" opacity="0.10"/>
+  <circle cx="30" cy="134" r="28" fill="#0891b2" opacity="0.08"/>
+  <ellipse cx="120" cy="128" rx="64" ry="8" fill="#1f1617" opacity="0.12"/>
+  <rect x="108" y="20" width="24" height="10" rx="3" fill="#0369a1"/>
+  <path d="M106 30 L134 30 L138 42 L152 50 C156 53, 158 58, 158 64 L158 114 C158 122, 152 126, 142 126 L98 126 C88 126, 82 122, 82 114 L82 64 C82 58, 84 53, 88 50 L102 42 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2" fill-opacity="0.82"/>
+  <line x1="84" y1="74" x2="156" y2="74" stroke="#0284c7" stroke-width="2" opacity="0.6"/>
+  <line x1="84" y1="98" x2="156" y2="98" stroke="#0284c7" stroke-width="2" opacity="0.6"/>
+  <rect x="92" y="76" width="56" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="120" y="89" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" font-weight="800" fill="#0369a1" text-anchor="middle">AIR 19 L</text>
+  <rect x="91" y="54" width="7" height="58" rx="3.5" fill="#ffffff" opacity="0.45"/>
+  <rect x="10" y="10" width="46" height="18" rx="9" fill="#ffffff" fill-opacity="0.88"/>
+  <text x="33" y="22.5" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" font-weight="700" fill="#5e4d4f" text-anchor="middle">BRG09</text>
+</svg>

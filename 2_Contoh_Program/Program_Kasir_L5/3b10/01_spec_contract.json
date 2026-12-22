@@ -1,0 +1,583 @@
+{
+  "_metadata": {
+    "schema_version": "L5-spec-v2.0",
+    "dibuat_oleh": "Architect Agent (l5-architect)",
+    "tanggal_dibuat": "2026-11-30",
+    "status": "DRAFT — Menunggu Gate 1 ACC Dosen",
+    "proyek": "PBO 2026 — Studi Kasus Kasir Warung Makmur Jaya",
+    "root_proyek": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\"
+  },
+
+  "versi": "3b10",
+  "topik": "Pewarisan (Inheritance) — Single & Multi-Subclass Perdana",
+  "bahasa_implementasi": {
+    "contoh_dosen": ["C++", "Java", "Python", "JavaScript", "TypeScript", "PHP", "C#", "Kotlin", "Dart"],
+    "pengumpulan_mahasiswa": ["Java"],
+    "catatan": "Sesuai AGENTS.md Rule 23 — Seri 3+ mahasiswa mengumpulkan Java saja"
+  },
+
+  "fokus_pembelajaran": [
+    "Keyword `extends` untuk mendefinisikan subclass yang mewarisi superclass",
+    "Pemanggilan konstruktor superclass menggunakan `super(arg1, arg2, ...)` sebagai baris PERTAMA konstruktor subclass",
+    "Penambahan atribut private baru di subclass tanpa mengubah visibilitas atribut superclass",
+    "Override `tampilkanDetail()` / `toString()` di subclass untuk menampilkan atribut tambahan subclass",
+    "Upcasting: variabel bertipe `Barang` dapat menampung objek `BarangKonsumsi` atau `BarangRumahTangga`",
+    "Polimorfisme implisit: `ItemBelanja` dan `Transaksi` TIDAK perlu dimodifikasi — upcasting bekerja otomatis",
+    "Penambahan atribut `satuan (String)` pada superclass `Barang` (evolusi dari 3a30)"
+  ],
+
+  "baseline_3a30": {
+    "catatan": "Arsitektur titik awal yang diwarisi dari versi 3a30",
+    "class_count": 4,
+    "class_list": ["Barang", "ItemBelanja", "Transaksi", "Kasir"],
+    "barang_dipakai_3a30": [
+      { "kode_internal": "BRG11", "nama": "Biskuit Kelapa Kaleng 450 g", "catatan": "Tidak boleh dipakai lagi di 3b10" },
+      { "kode_internal": "BRG04", "nama": "Tepung Terigu Serbaguna 1 kg", "catatan": "Tidak boleh dipakai lagi di 3b10" },
+      { "kode_internal": "BRG13", "nama": "Kecap Manis Botol 600 ml", "catatan": "Tidak boleh dipakai lagi di 3b10" },
+      { "kode_internal": "BRG16", "nama": "Sampo Rambut Anti Ketombe Botol 160 ml", "catatan": "Tidak boleh dipakai lagi di 3b10" }
+    ],
+    "perbedaan_harga_tipe": {
+      "catatan": "Di 3a30, harga bertipe `int`. Spec 3b10 mengubah ke `double` agar konsisten dengan deskripsi soal",
+      "keputusan_final": "Pertahankan `int harga` seperti 3a30 untuk minimasi perubahan non-esensial — fokus tetap pada inheritance",
+      "alasan": "Mengubah tipe harga bukan tujuan pedagogis 3b10; risiko breaking change di ItemBelanja.hitungSubtotal()"
+    }
+  },
+
+  "class_hierarchy": {
+
+    "Barang": {
+      "modifier": "public class",
+      "package": "(default package — 1 file Java)",
+      "peran": "Superclass / Parent class — cetak biru entitas produk toko",
+      "catatan_evolusi": "Dari 3a30: ditambahkan atribut `satuan (String)` pada konstruktor dan getter. Tipe `harga` tetap `int`.",
+      "atribut": [
+        { "nama": "kode",     "tipe": "String",  "modifier": "private", "deskripsi": "Kode unik barang, misal 'BRG07'" },
+        { "nama": "nama",     "tipe": "String",  "modifier": "private", "deskripsi": "Nama lengkap barang" },
+        { "nama": "kategori", "tipe": "String",  "modifier": "private", "deskripsi": "Kategori produk, misal 'Minuman'" },
+        { "nama": "harga",    "tipe": "int",     "modifier": "private", "deskripsi": "Harga satuan dalam Rupiah (bulat)" },
+        { "nama": "stok",     "tipe": "int",     "modifier": "private", "deskripsi": "Jumlah stok tersedia (MISSING CODE — dihilangkan dari contoh dosen)" },
+        { "nama": "satuan",   "tipe": "String",  "modifier": "private", "deskripsi": "Satuan ukuran, misal 'pcs', 'kg', 'botol' (MISSING CODE — dihilangkan + akhiran _NPM)" }
+      ],
+      "constructor": {
+        "signature": "Barang(String kode, String nama, String kategori, int harga, int stok, String satuan)",
+        "validasi": "harga = Math.max(0, harga); stok = Math.max(0, stok);",
+        "catatan_dosen": "Pada contoh dosen, konstruktor hanya memuat 4 arg (tanpa stok & satuan) — MISSING CODE"
+      },
+      "method": [
+        { "nama": "getKode",            "return": "String",  "modifier": "public", "deskripsi": "Getter kode barang" },
+        { "nama": "getNama",            "return": "String",  "modifier": "public", "deskripsi": "Getter nama barang" },
+        { "nama": "getKategori",        "return": "String",  "modifier": "public", "deskripsi": "Getter kategori" },
+        { "nama": "getHarga",           "return": "int",     "modifier": "public", "deskripsi": "Getter harga — wajib dipanggil via super.getHarga() di subclass" },
+        { "nama": "getStok",            "return": "int",     "modifier": "public", "deskripsi": "Getter stok (MISSING CODE)" },
+        { "nama": "getSatuan",          "return": "String",  "modifier": "public", "deskripsi": "Getter satuan (MISSING CODE + _NPM)" },
+        { "nama": "setStok",            "return": "void",    "modifier": "public", "deskripsi": "Setter stok dengan validasi >= 0 (MISSING CODE)" },
+        { "nama": "isStokCukup",        "return": "boolean", "modifier": "public", "parameter": "int kuantitas", "deskripsi": "Cek apakah stok cukup untuk qty yang diminta" },
+        { "nama": "kurangiStok",        "return": "void",    "modifier": "public", "parameter": "int kuantitas", "deskripsi": "Potong stok saat transaksi lunas" },
+        { "nama": "tampilkanDetail",    "return": "void",    "modifier": "public", "deskripsi": "Mencetak info lengkap satu barang (akan di-override di subclass)" },
+        { "nama": "tampilkanBaris",     "return": "void",    "modifier": "public", "parameter": "int noUrut", "deskripsi": "Mencetak 1 baris tabel etalase" },
+        { "nama": "formatRupiah",       "return": "String",  "modifier": "private static", "deskripsi": "Helper format angka ribuan — tidak boleh diakses subclass langsung" }
+      ]
+    },
+
+    "BarangKonsumsi": {
+      "modifier": "class",
+      "extends": "Barang",
+      "peran": "Subclass 1 — Barang yang memiliki tanggal kedaluwarsa (makanan, minuman, obat)",
+      "atribut_baru": [
+        {
+          "nama": "tanggalKadaluarsa",
+          "tipe": "String",
+          "modifier": "private",
+          "format": "dd-mm-yyyy",
+          "contoh": "31-12-2026",
+          "deskripsi": "Tanggal kedaluwarsa produk — di 3b10 cukup disimpan sebagai String dan ditampilkan"
+        }
+      ],
+      "constructor": {
+        "signature": "BarangKonsumsi(String kode, String nama, String kategori, int harga, int stok, String satuan, String tanggalKadaluarsa)",
+        "baris_pertama_wajib": "super(kode, nama, kategori, harga, stok, satuan);",
+        "lalu": "this.tanggalKadaluarsa = tanggalKadaluarsa;",
+        "catatan": "Demonstrasi konsep constructor chaining via super()"
+      },
+      "method_baru": [
+        {
+          "nama": "getTanggalKadaluarsa",
+          "return": "String",
+          "modifier": "public",
+          "deskripsi": "Getter tanggal kedaluwarsa"
+        },
+        {
+          "nama": "isMendekatiKadaluarsa",
+          "return": "boolean",
+          "modifier": "public",
+          "parameter": "int sisaHariAmbang",
+          "deskripsi": "Cek apakah produk mendekati kedaluwarsa — parsing String dd-mm-yyyy lalu hitung selisih hari dengan LocalDate.now(). Contoh: isMendekatiKadaluarsa(30) == true jika sisa hari <= 30.",
+          "catatan_implementasi": "Gunakan java.time.LocalDate & java.time.format.DateTimeFormatter. Jika parsing gagal, return false.",
+          "catatan_pedagogis": "Di 3b10 cukup method ini untuk data-displaying; logika isLayakJual() hadir di 3c20"
+        },
+        {
+          "nama": "tampilkanDetail",
+          "return": "void",
+          "modifier": "public",
+          "annotation": "@Override",
+          "deskripsi": "Override tampilkanDetail() superclass — tampilkan info Barang biasa LALU tambahkan baris 'Tgl. Kadaluarsa : ...' dan status mendekati kadaluarsa (jika <= 30 hari)"
+        }
+      ],
+      "catatan_upcasting": "Dideklarasikan sebagai: Barang b = new BarangKonsumsi(...); — ini upcasting implisit"
+    },
+
+    "BarangRumahTangga": {
+      "modifier": "class",
+      "extends": "Barang",
+      "peran": "Subclass 2 — Barang kebutuhan rumah tangga yang memiliki kondisi kemasan",
+      "atribut_baru": [
+        {
+          "nama": "kondisiKemasan",
+          "tipe": "String",
+          "modifier": "private",
+          "nilai_valid": ["BAIK", "RUSAK_RINGAN", "RUSAK_BERAT"],
+          "catatan": "Di 3b10 cukup String; Enum hadir di 3c+. isLayakJual() untuk RUSAK_BERAT hadir di 3c20"
+        }
+      ],
+      "constructor": {
+        "signature": "BarangRumahTangga(String kode, String nama, String kategori, int harga, int stok, String satuan, String kondisiKemasan)",
+        "baris_pertama_wajib": "super(kode, nama, kategori, harga, stok, satuan);",
+        "lalu": "this.kondisiKemasan = kondisiKemasan;",
+        "catatan": "Demonstrasi bahwa KEDUA subclass memanggil super() dengan argumen yang sama"
+      },
+      "method_baru": [
+        {
+          "nama": "getKondisiKemasan",
+          "return": "String",
+          "modifier": "public",
+          "deskripsi": "Getter kondisi kemasan"
+        },
+        {
+          "nama": "setKondisiKemasan",
+          "return": "void",
+          "modifier": "public",
+          "parameter": "String kondisi",
+          "deskripsi": "Setter kondisi kemasan — validasi nilai harus salah satu dari: BAIK, RUSAK_RINGAN, RUSAK_BERAT"
+        },
+        {
+          "nama": "tampilkanDetail",
+          "return": "void",
+          "modifier": "public",
+          "annotation": "@Override",
+          "deskripsi": "Override tampilkanDetail() — tampilkan info Barang biasa LALU tambahkan baris 'Kondisi Kemasan : ...' dengan format yang sesuai"
+        }
+      ],
+      "catatan_upcasting": "Dideklarasikan sebagai: Barang b = new BarangRumahTangga(...); — ini upcasting implisit"
+    },
+
+    "ItemBelanja": {
+      "modifier": "class",
+      "catatan": "TIDAK BERUBAH dari 3a30 — ini poin pedagogis utama: upcasting memungkinkan ItemBelanja bekerja dengan BarangKonsumsi dan BarangRumahTangga tanpa modifikasi apapun",
+      "atribut": [
+        { "nama": "barang",    "tipe": "Barang", "modifier": "private", "catatan": "Referensi bertipe Barang — dapat menampung BarangKonsumsi atau BarangRumahTangga" },
+        { "nama": "kuantitas", "tipe": "int",    "modifier": "private" }
+      ],
+      "method_tetap": ["ItemBelanja(Barang, int)", "getBarang()", "getKuantitas()", "setKuantitas(int)", "hitungSubtotal()", "tampilkanBarisItem(int)"]
+    },
+
+    "Transaksi": {
+      "modifier": "class",
+      "catatan": "TIDAK BERUBAH dari 3a30 — polimorfisme implisit: tambahItem(Barang, int) menerima BarangKonsumsi dan BarangRumahTangga tanpa perubahan kode",
+      "method_tetap": ["Transaksi(String)", "tambahItem(Barang, int)", "hitungTotalTagihan()", "cetakStruk()", "cetakRingkasanKeranjang()", "prosesPelunasan()", "eksporNotaBerkas(String)"]
+    },
+
+    "Kasir": {
+      "modifier": "class",
+      "perubahan": "Hanya method inisialisasiKatalog() yang diperbarui — semua method orkestrasi lain TIDAK BERUBAH",
+      "inisialisasiKatalog_detail": {
+        "jumlah_barang_dosen": 4,
+        "deklarasi_tipe": "Barang b1 = new BarangKonsumsi(...); — WAJIB upcasting",
+        "variabel_contoh": ["b1", "b2", "b3", "b4"],
+        "lalu_tambah_ke_etalase": "this.etalase.add(b1); ... dst."
+      }
+    }
+  },
+
+  "contoh_dosen_4_barang": [
+    {
+      "urutan_tampil": 1,
+      "kode": "BRG19",
+      "nama": "Cairan Pencuci Piring Jeruk Nipis 750 ml",
+      "kategori": "Perlengkapan Rumah",
+      "harga": 14000,
+      "satuan": "Pouch",
+      "stok_master": 45,
+      "subclass": "BarangRumahTangga",
+      "kondisiKemasan": "BAIK",
+      "nomor_tabel_master": 19,
+      "paritas_nomor": "ganjil",
+      "alasan": "Nomor ganjil, BarangRumahTangga — berbeda dari 4 barang 3a30 (BRG11/04/13/16); mewakili kategori Perlengkapan Rumah"
+    },
+    {
+      "urutan_tampil": 2,
+      "kode": "BRG07",
+      "nama": "Teh Celup Melati Kotak 25s",
+      "kategori": "Minuman",
+      "harga": 7500,
+      "satuan": "Kotak",
+      "stok_master": 50,
+      "subclass": "BarangKonsumsi",
+      "tanggalKadaluarsa": "15-06-2027",
+      "nomor_tabel_master": 7,
+      "paritas_nomor": "ganjil",
+      "alasan": "Nomor ganjil, BarangKonsumsi — minuman kotak punya tanggal kedaluwarsa; berbeda dari 3a30"
+    },
+    {
+      "urutan_tampil": 3,
+      "kode": "BRG15",
+      "nama": "Sabun Mandi Batang 85 g",
+      "kategori": "Perlengkapan Mandi",
+      "harga": 4500,
+      "satuan": "Batang",
+      "stok_master": 70,
+      "subclass": "BarangRumahTangga",
+      "kondisiKemasan": "RUSAK_RINGAN",
+      "nomor_tabel_master": 15,
+      "paritas_nomor": "ganjil",
+      "alasan": "Nomor ganjil, BarangRumahTangga dengan kondisi RUSAK_RINGAN — memberikan variasi nilai kondisiKemasan bukan hanya BAIK"
+    },
+    {
+      "urutan_tampil": 4,
+      "kode": "BRG12",
+      "nama": "Mie Instan Goreng Spesial 85 g",
+      "kategori": "Makanan Cepat Saji",
+      "harga": 3500,
+      "satuan": "Bungkus",
+      "stok_master": 100,
+      "subclass": "BarangKonsumsi",
+      "tanggalKadaluarsa": "05-12-2026",
+      "nomor_tabel_master": 12,
+      "paritas_nomor": "genap",
+      "alasan": "Nomor genap, BarangKonsumsi — makanan cepat saji dengan tanggal kedaluwarsa dekat; melengkapi syarat campuran ganjil+genap"
+    }
+  ],
+
+  "catatan_barang_dosen": {
+    "komposisi": "2 BarangKonsumsi (BRG07, BRG12) + 2 BarangRumahTangga (BRG19, BRG15)",
+    "paritas": "3 ganjil (BRG19, BRG07, BRG15) + 1 genap (BRG12) — campuran terpenuhi",
+    "urutan": "19 → 07 → 15 → 12 (non-sekuensial, acak)",
+    "berbeda_dari_3a30": "3a30 pakai BRG11, BRG04, BRG13, BRG16 — tidak ada yang sama",
+    "kondisi_kemasan_bervariasi": "BAIK (BRG19) dan RUSAK_RINGAN (BRG15) — memperkaya demonstrasi setter",
+    "kadaluarsa_bervariasi": "BRG07 jauh (Jun 2027), BRG12 dekat (Des 2026) — agar isMendekatiKadaluarsa() demo terlihat berbeda"
+  },
+
+  "missing_code": {
+    "dihilangkan_dari_contoh_dosen": [
+      {
+        "atribut": "stok",
+        "tipe": "int",
+        "posisi": "Parameter ke-5 constructor Barang dan subclass",
+        "cara_dihilangkan": "Constructor dosen hanya punya 4+1 arg: (kode, nama, kategori, harga, tanggalKadaluarsa/kondisiKemasan) — tanpa stok",
+        "alasan_pedagogis": "Melatih mahasiswa menganalisa tipe data integer dan posisi parameter yang tepat di constructor chain"
+      },
+      {
+        "atribut": "satuan",
+        "tipe": "String",
+        "posisi": "Parameter ke-6 constructor Barang, ke-7 di subclass",
+        "cara_dihilangkan": "Constructor dosen tidak mencantumkan satuan sama sekali",
+        "aturan_watermark": "Variabel satuan mahasiswa WAJIB diakhiri dengan _NPM: contoh `satuan1_22081010001`",
+        "alasan_pedagogis": "Melatih mahasiswa memahami urutan parameter constructor chain dan mekanisme anti-copas _NPM"
+      }
+    ],
+    "tugas_mahasiswa": "Tambahkan 6 barang lagi (bebas pilih dari BRG01–BRG20 yang belum dipakai dosen) sehingga total etalase = 10 barang. Lengkapi atribut stok (int) dan satuan (String berakhiran _NPM) untuk SEMUA 10 barang.",
+    "total_barang_target": 10,
+    "catatan_subclass_mahasiswa": "Mahasiswa bebas menentukan subclass yang tepat untuk 6 barang tambahannya (BarangKonsumsi atau BarangRumahTangga) sesuai tabel master"
+  },
+
+  "aturan_format_output_terminal": {
+    "header_program": "Wajib tampilkan: Nama Warung, Versi (3b10), Identitas Mahasiswa (Kelas, NPM, Nama)",
+    "tabel_etalase": "Kolom: No | Kode | Nama Produk | Kategori | Jenis Subclass | Harga Satuan | Satuan | Stok",
+    "detail_barang_konsumsi": "Tambahkan baris: 'Tgl. Kadaluarsa : [tgl]' dan '⚠ Mendekati Kadaluarsa!' jika <= 30 hari",
+    "detail_barang_rumah_tangga": "Tambahkan baris: 'Kondisi Kemasan : [BAIK/RUSAK_RINGAN/RUSAK_BERAT]'",
+    "struk_belanja": "Format sama dengan 3a30 — ItemBelanja & Transaksi tidak berubah",
+    "footer_program": "Wajib tampilkan: Kelas, NPM, Nama Mahasiswa"
+  },
+
+  "test_cases": [
+    {
+      "id": "TC-3b10-01",
+      "kategori": "Happy Path — Constructor Chain via super()",
+      "nama": "Instansiasi BarangKonsumsi dan verifikasi data terwariskan",
+      "deskripsi": "Verifikasi bahwa atribut superclass (kode, nama, kategori, harga, stok, satuan) tersimpan dan terbaca dengan benar pada objek BarangKonsumsi",
+      "input": "new BarangKonsumsi(\"BRG07\", \"Teh Celup Melati Kotak 25s\", \"Minuman\", 7500, 50, \"Kotak\", \"15-06-2027\")",
+      "expected_output": {
+        "getKode()": "\"BRG07\"",
+        "getNama()": "\"Teh Celup Melati Kotak 25s\"",
+        "getKategori()": "\"Minuman\"",
+        "getHarga()": "7500",
+        "getStok()": "50",
+        "getSatuan()": "\"Kotak\"",
+        "getTanggalKadaluarsa()": "\"15-06-2027\""
+      },
+      "kriteria_lulus": "Semua getter mengembalikan nilai sesuai argumen constructor — membuktikan super() meneruskan argumen ke superclass dengan benar"
+    },
+    {
+      "id": "TC-3b10-02",
+      "kategori": "Happy Path — Override tampilkanDetail()",
+      "nama": "Verifikasi output tampilkanDetail() pada BarangRumahTangga",
+      "deskripsi": "Memastikan override berjalan: output berisi info Barang + kondisiKemasan dari subclass",
+      "input": "new BarangRumahTangga(\"BRG15\", \"Sabun Mandi Batang 85 g\", \"Perlengkapan Mandi\", 4500, 70, \"Batang\", \"RUSAK_RINGAN\")",
+      "expected_output": {
+        "tampilkanDetail()": "Output mengandung 'Sabun Mandi Batang 85 g', 'Perlengkapan Mandi', 'Rp 4.500', 'RUSAK_RINGAN'"
+      },
+      "kriteria_lulus": "Output tampilkanDetail() mencantumkan baik data warisan dari Barang maupun data unik BarangRumahTangga"
+    },
+    {
+      "id": "TC-3b10-03",
+      "kategori": "Happy Path — Upcasting & Polimorfisme Implisit",
+      "nama": "Upcasting: variabel Barang menampung BarangKonsumsi",
+      "deskripsi": "Verifikasi upcasting — variabel tipe Barang dapat menampung BarangKonsumsi tanpa cast eksplisit, dan ItemBelanja.hitungSubtotal() bekerja benar",
+      "input": [
+        "Barang b = new BarangKonsumsi(\"BRG12\", \"Mie Instan Goreng Spesial 85 g\", \"Makanan Cepat Saji\", 3500, 100, \"Bungkus\", \"05-12-2026\");",
+        "ItemBelanja item = new ItemBelanja(b, 3);"
+      ],
+      "expected_output": {
+        "b instanceof BarangKonsumsi": "true",
+        "b instanceof Barang": "true",
+        "item.hitungSubtotal()": "10500",
+        "item.getBarang().getHarga()": "3500"
+      },
+      "kriteria_lulus": "Upcasting tidak menyebabkan error; hitungSubtotal() = 3500 × 3 = 10500"
+    },
+    {
+      "id": "TC-3b10-04",
+      "kategori": "Boundary — isMendekatiKadaluarsa()",
+      "nama": "Produk tepat di batas ambang kedaluwarsa",
+      "deskripsi": "Produk dengan sisa hari tepat SAMA dengan ambang — harus return true (mendekati = sisa <= ambang)",
+      "input": {
+        "tanggalKadaluarsa": "Tanggal hari ini + 30 hari",
+        "sisaHariAmbang": 30
+      },
+      "expected_output": {
+        "isMendekatiKadaluarsa(30)": "true"
+      },
+      "catatan": "Skenario batas atas: sisa = ambang → mendekati",
+      "kriteria_lulus": "Metode mengembalikan true ketika sisa hari == ambang"
+    },
+    {
+      "id": "TC-3b10-05",
+      "kategori": "Boundary — isMendekatiKadaluarsa() batas bawah",
+      "nama": "Produk dengan sisa 1 hari di atas ambang — TIDAK mendekati",
+      "deskripsi": "Produk dengan sisa hari = ambang + 1 → false",
+      "input": {
+        "tanggalKadaluarsa": "Tanggal hari ini + 31 hari",
+        "sisaHariAmbang": 30
+      },
+      "expected_output": {
+        "isMendekatiKadaluarsa(30)": "false"
+      },
+      "kriteria_lulus": "Metode mengembalikan false ketika sisa hari > ambang"
+    },
+    {
+      "id": "TC-3b10-06",
+      "kategori": "Negative — setKondisiKemasan() nilai tidak valid",
+      "nama": "setKondisiKemasan() menolak nilai di luar domain",
+      "deskripsi": "Nilai kondisi selain BAIK/RUSAK_RINGAN/RUSAK_BERAT harus diabaikan — nilai lama tetap",
+      "input": {
+        "kondisi_awal": "BAIK",
+        "set_ke": "\"HANCUR_TOTAL\""
+      },
+      "expected_output": {
+        "getKondisiKemasan() setelah set invalid": "\"BAIK\"",
+        "kondisi_tidak_berubah": true
+      },
+      "kriteria_lulus": "setKondisiKemasan() tidak mengubah nilai jika input di luar nilai valid"
+    },
+    {
+      "id": "TC-3b10-07",
+      "kategori": "Negative — Format tanggal tidak valid pada isMendekatiKadaluarsa()",
+      "nama": "Parsing tanggal format salah tidak menyebabkan crash",
+      "deskripsi": "Jika tanggalKadaluarsa berisi format tidak valid (misal '2027/13/40'), isMendekatiKadaluarsa() harus return false tanpa exception",
+      "input": {
+        "tanggalKadaluarsa": "\"2027/13/40\"",
+        "sisaHariAmbang": 30
+      },
+      "expected_output": {
+        "isMendekatiKadaluarsa(30)": "false",
+        "exception_thrown": false
+      },
+      "kriteria_lulus": "Method menangani parsing exception dan return false secara graceful"
+    },
+    {
+      "id": "TC-3b10-08",
+      "kategori": "Control Flow — Transaksi campuran subclass",
+      "nama": "Satu transaksi memuat BarangKonsumsi dan BarangRumahTangga",
+      "deskripsi": "Objek Transaksi yang sudah ada di 3a30 (tidak dimodifikasi) harus mampu menampung campuran subclass via upcasting",
+      "input": {
+        "daftar_item": [
+          "new ItemBelanja(new BarangKonsumsi(\"BRG07\", \"Teh Celup Melati Kotak 25s\", \"Minuman\", 7500, 50, \"Kotak\", \"15-06-2027\"), 2)",
+          "new ItemBelanja(new BarangRumahTangga(\"BRG19\", \"Cairan Pencuci Piring Jeruk Nipis 750 ml\", \"Perlengkapan Rumah\", 14000, 45, \"Pouch\", \"BAIK\"), 1)"
+        ]
+      },
+      "expected_output": {
+        "hitungTotalTagihan()": "29000",
+        "kalkulasi": "Teh Celup: 7500×2=15000, Pencuci Piring: 14000×1=14000, Total=29000"
+      },
+      "kriteria_lulus": "Transaksi tidak perlu dimodifikasi; total tagihan terhitung benar untuk campuran subclass"
+    },
+    {
+      "id": "TC-3b10-09",
+      "kategori": "State Reset / Integrity — Stok berkurang setelah prosesPelunasan()",
+      "nama": "Stok BarangKonsumsi berkurang setelah transaksi lunas",
+      "deskripsi": "Memastikan stok objek Barang (via upcasting ke BarangKonsumsi) dikurangi dengan benar setelah prosesPelunasan()",
+      "input": {
+        "stok_awal": 50,
+        "qty_beli": 3,
+        "uang_bayar": 100000
+      },
+      "expected_output": {
+        "stok_setelah_pelunasan": 47
+      },
+      "kriteria_lulus": "getStok() pada objek BarangKonsumsi mengembalikan 47 (50 - 3)"
+    },
+    {
+      "id": "TC-3b10-10",
+      "kategori": "Integrity / Watermarking",
+      "nama": "Header dan Footer program memuat biodata mahasiswa",
+      "deskripsi": "Verifikasi bahwa output terminal mengandung nama mahasiswa, NPM, dan kelas di header dan footer",
+      "input": "Jalankan program hingga selesai",
+      "expected_output": {
+        "header_contains": ["Nama", "NPM", "Kelas", "WARUNG MAKMUR JAYA", "3b10"],
+        "footer_contains": ["Nama Mahasiswa", "NPM", "Kelas"]
+      },
+      "kriteria_lulus": "Biodata mahasiswa tercetak di KEDUA posisi — header saat program mulai, footer saat program selesai"
+    },
+    {
+      "id": "TC-3b10-11",
+      "kategori": "Happy Path — Etalase 10 barang campuran",
+      "nama": "Semua 10 barang tampil di tabel etalase",
+      "deskripsi": "Setelah mahasiswa menambahkan 6 barang, tabel etalase harus menampilkan tepat 10 baris",
+      "input": "Jalankan program mahasiswa (10 barang di inisialisasiKatalog())",
+      "expected_output": {
+        "jumlah_baris_tabel": 10,
+        "kolom_wajib": ["No", "Kode", "Nama Produk", "Kategori", "Jenis Subclass", "Harga", "Satuan", "Stok"]
+      },
+      "kriteria_lulus": "Tabel etalase menampilkan tepat 10 baris; kolom Satuan mengandung akhiran _NPM pada barang mahasiswa"
+    },
+    {
+      "id": "TC-3b10-12",
+      "kategori": "Negative — Stok tidak cukup",
+      "nama": "tambahItem() gagal jika qty melebihi stok",
+      "deskripsi": "Mencoba menambahkan item dengan kuantitas > stok tersedia harus return false dan keranjang tidak berubah",
+      "input": {
+        "stok_barang": 5,
+        "qty_diminta": 10
+      },
+      "expected_output": {
+        "tambahItem()_return": false,
+        "keranjang_size": 0
+      },
+      "kriteria_lulus": "Method tambahItem() mengembalikan false; pesan error ditampilkan kasir; keranjang tetap kosong"
+    }
+  ],
+
+  "file_yang_harus_dibuat": [
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\01_spec_contract.json",
+      "pembuat": "Architect Agent",
+      "status": "DONE"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\3_Kasus_Soal\\Soal_Program_Kasir_3b10.md",
+      "pembuat": "Architect Agent",
+      "status": "DONE"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\3_Kasus_Soal\\Soal_Program_Kasir_3b10.txt",
+      "pembuat": "Architect Agent",
+      "status": "DONE"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Soal_Program_Kasir_3b10.md",
+      "pembuat": "sync_version_bundles.py (setelah Gate 1 ACC)",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Soal_Program_Kasir_3b10.txt",
+      "pembuat": "sync_version_bundles.py (setelah Gate 1 ACC)",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Program_Kasir_3b10.cpp",
+      "pembuat": "Builder Agent",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Program_Kasir_3b10.java",
+      "pembuat": "Builder Agent",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Program_Kasir_3b10.py",
+      "pembuat": "Builder Agent",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Program_Kasir_3b10.js",
+      "pembuat": "Builder Agent",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Program_Kasir_3b10.ts",
+      "pembuat": "Builder Agent",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Program_Kasir_3b10.php",
+      "pembuat": "Builder Agent",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Program_Kasir_3b10.cs",
+      "pembuat": "Builder Agent",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Program_Kasir_3b10.kt",
+      "pembuat": "Builder Agent",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\Program_Kasir_3b10.dart",
+      "pembuat": "Builder Agent",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    },
+    {
+      "path": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\2_Contoh_Program\\Program_Kasir_L5\\3b10\\README.md",
+      "pembuat": "Builder Agent",
+      "status": "PENDING — Menunggu Gate 1 ACC"
+    }
+  ],
+
+  "catatan_pedagogis": "Versi 3b10 adalah perkenalan pertama mahasiswa dengan pewarisan (inheritance). Titik kunci pembelajaran ada pada 3 momen: (1) saat mahasiswa mengetik `extends Barang` dan menyadari subclass mewarisi SEMUA method public parent; (2) saat mengetik `super(...)` sebagai baris pertama constructor dan memahami 'aliran data ke atas' ke constructor parent; dan (3) saat mengamati bahwa kode ItemBelanja dan Transaksi yang sudah ada di 3a30 tidak perlu diubah sama sekali padahal sudah bisa menangani BarangKonsumsi dan BarangRumahTangga — inilah kekuatan upcasting. Penting: modifier `private` TIDAK diubah ke `protected` di versi ini — subclass harus mengakses data parent HANYA melalui getter (getHarga(), getNama(), dll.) — perubahan ke `protected` adalah materi 3b20.",
+
+  "domain_rules_3b10": {
+    "kondisi_kemasan_RUSAK_BERAT": "Di 3b10 cukup disimpan dan ditampilkan. isLayakJual() BELUM ADA — hadir di 3c20",
+    "tanggal_kadaluarsa": "Di 3b10 cukup String + isMendekatiKadaluarsa() sederhana. Validasi layak jual hadir di 3c20",
+    "sistem_poin_member": "BELUM ADA — hadir di 3b20",
+    "metode_pembayaran": "Hanya tunai (cash) — QRIS tidak ada",
+    "barang_elektronik": "TIDAK ADA dalam katalog",
+    "atribut_private_bukan_protected": "TEGASKAN: atribut parent tetap private; subclass pakai getter. Protected hadir di 3b20"
+  },
+
+  "dependency_map": {
+    "BarangKonsumsi": ["Barang (superclass)"],
+    "BarangRumahTangga": ["Barang (superclass)"],
+    "ItemBelanja": ["Barang (via upcasting — TIDAK BERUBAH)"],
+    "Transaksi": ["ItemBelanja (TIDAK BERUBAH)", "Barang (via upcasting)"],
+    "Kasir": ["Barang", "BarangKonsumsi", "BarangRumahTangga", "Transaksi", "ItemBelanja"]
+  },
+
+  "approval_gate": {
+    "status": "GATE 1 — Menunggu ACC Dosen",
+    "artifact_ini": "01_spec_contract.json",
+    "setelah_acc": "Builder Agent diizinkan membuat source code 9 bahasa + README.md",
+    "gate_2_trigger": "Jika Builder <-> Reviewer/QA loop gagal > 2 iterasi",
+    "gate_3_trigger": "Final sign-off sebelum merge ke folder versi utama"
+  }
+}

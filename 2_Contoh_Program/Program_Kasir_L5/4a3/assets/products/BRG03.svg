@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Gula Pasir Kristal Putih 1 kg">
+  <defs>
+    <linearGradient id="bg-BRG03" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="sheen-BRG03" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="150" rx="12" fill="url(#bg-BRG03)"/>
+  <circle cx="204" cy="24" r="34" fill="#0284c7" opacity="0.10"/>
+  <circle cx="30" cy="134" r="28" fill="#0284c7" opacity="0.08"/>
+  <ellipse cx="120" cy="128" rx="64" ry="8" fill="#1f1617" opacity="0.12"/>
+  <rect x="82" y="34" width="76" height="90" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+  <rect x="82" y="34" width="76" height="16" rx="6" fill="#0369a1"/>
+  <rect x="82" y="106" width="76" height="18" rx="6" fill="#0284c7"/>
+  <circle cx="106" cy="70" r="3" fill="#bae6fd"/><circle cx="118" cy="64" r="2.5" fill="#7dd3fc"/>
+  <circle cx="132" cy="71" r="3" fill="#bae6fd"/><circle cx="124" cy="76" r="2.5" fill="#e0f2fe"/>
+  <text x="120" y="88" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="800" fill="#0c4a6e" text-anchor="middle">GULA</text>
+  <text x="120" y="100" font-family="Segoe UI,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#0369a1" text-anchor="middle">KRISTAL 1 kg</text>
+  <text x="120" y="118" font-family="Segoe UI,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">PUTIH MANIS</text>
+  <rect x="10" y="10" width="46" height="18" rx="9" fill="#ffffff" fill-opacity="0.88"/>
+  <text x="33" y="22.5" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" font-weight="700" fill="#5e4d4f" text-anchor="middle">BRG03</text>
+</svg>

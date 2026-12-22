@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Teh Celup Melati Kotak 25s">
+  <defs>
+    <linearGradient id="bg-BRG07" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#d1fae5"/>
+    </linearGradient>
+    <linearGradient id="sheen-BRG07" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="150" rx="12" fill="url(#bg-BRG07)"/>
+  <circle cx="204" cy="24" r="34" fill="#047857" opacity="0.10"/>
+  <circle cx="30" cy="134" r="28" fill="#047857" opacity="0.08"/>
+  <ellipse cx="120" cy="128" rx="64" ry="8" fill="#1f1617" opacity="0.12"/>
+  <rect x="70" y="48" width="100" height="72" rx="7" fill="#065f46" stroke="#064e3b" stroke-width="2"/>
+  <polygon points="70,48 84,36 170,36 170,48" fill="#10b981" stroke="#065f46" stroke-width="1.5"/>
+  <rect x="82" y="60" width="76" height="48" rx="6" fill="#fffbeb"/>
+  <circle cx="120" cy="75" r="8" fill="#047857"/>
+  <path d="M120 67 C125 70, 125 79, 120 82 C115 79, 115 70, 120 67 Z" fill="#a7f3d0"/>
+  <text x="120" y="94" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" font-weight="800" fill="#064e3b" text-anchor="middle">TEH MELATI</text>
+  <text x="120" y="103" font-family="Segoe UI,Arial,sans-serif" font-size="7" font-weight="700" fill="#b45309" text-anchor="middle">ISI 25 CELUP</text>
+  <rect x="10" y="10" width="46" height="18" rx="9" fill="#ffffff" fill-opacity="0.88"/>
+  <text x="33" y="22.5" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" font-weight="700" fill="#5e4d4f" text-anchor="middle">BRG07</text>
+</svg>

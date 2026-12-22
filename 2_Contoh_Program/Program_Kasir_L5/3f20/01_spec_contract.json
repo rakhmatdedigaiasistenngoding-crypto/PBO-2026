@@ -1,0 +1,259 @@
+{
+  "_metadata": {
+    "schema_version": "L5-spec-v2.0",
+    "dibuat_oleh": "Coordinator / Architect",
+    "tanggal_dibuat": "2026-12-18",
+    "status": "APPROVED_GATE_1 (Acc)",
+    "proyek": "PBO 2026 — Studi Kasus Kasir Warung Makmur Jaya",
+    "root_proyek": "d:\\OneDrive\\Documents\\Ngajar\\Materi\\PBO\\Contoh-contoh Program\\PBO 2026\\"
+  },
+  "versi": "3f20",
+  "version": "3f20",
+  "program_prefix": "Program_Kasir_3f20",
+  "topik": "Robust Exception Handling — Custom Exception Hierarchy (KasirException & 4 Subclass Domain)",
+  "struktur_berkas": "single-file per bahasa (kompatibel pbo_github_grader.py)",
+  "bahasa_implementasi": {
+    "contoh_dosen": [
+      "C++",
+      "Java",
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "PHP",
+      "C#",
+      "Kotlin",
+      "Dart"
+    ],
+    "pengumpulan_mahasiswa": [
+      "Java"
+    ],
+    "catatan": "Sesuai AGENTS.md Rule 23 — Seri 3+ mahasiswa mengumpulkan Java saja ke branch versi-3f20"
+  },
+  "fokus_pembelajaran": [
+    "Mempertahankan try-catch-finally standar & lapisan persistence CSV dari 3f10/3e20",
+    "Hierarki Custom Checked Exception: abstract/induk KasirException extends Exception",
+    "4 Subclass konkret: StokTidakCukupException, BarangTidakLayakJualException, PoinTidakCukupException, PembayaranKurangException",
+    "Deklarasi throws pada Transaksi.tambahItem(), PelangganMember.redeemPoin(), & Transaksi.prosesPelunasan()",
+    "Penangkapan multi-catch spesifik pada Kasir ([GALAT-<NamaException>])"
+  ],
+  "data_contoh_dosen": {
+    "prefix_transaksi": "TRX261201-",
+    "tanggal_referensi_shift": "01-12-2026",
+    "waktu_transaksi_tetap": "01/12/2026 11:00 WIB",
+    "berkas_csv": [
+      "katalog_3f20.csv",
+      "pelanggan_3f20.csv",
+      "riwayat_transaksi_3f20.csv",
+      "detail_item_3f20.csv"
+    ],
+    "watermark_default": {
+      "pengembang": "Rakhmat Dedi G",
+      "nama_mahasiswa": "Budi Santoso",
+      "npm_mahasiswa": "22081010099",
+      "kelas_mahasiswa": "IF-26-PBO",
+      "versi": "Versi 3f20"
+    },
+    "etalase_4_barang": [
+      {
+        "no": 1,
+        "kode": "BRG06",
+        "nama": "Kopi Bubuk Robusta Lampung 250 g",
+        "kategori": "Minuman",
+        "subclass": "BarangKonsumsi",
+        "harga_normal": 18000,
+        "harga_jual": 14400,
+        "stok": 30,
+        "info": "05-12-2026",
+        "status_jual": "DISKON 20%"
+      },
+      {
+        "no": 2,
+        "kode": "BRG15",
+        "nama": "Sabun Mandi Batang 85 g",
+        "kategori": "Perlengkapan Mandi",
+        "subclass": "BarangRumahTangga",
+        "harga_normal": 4500,
+        "harga_jual": 3825,
+        "stok": 70,
+        "info": "RUSAK_RINGAN",
+        "status_jual": "DISKON 15%"
+      },
+      {
+        "no": 3,
+        "kode": "BRG03",
+        "nama": "Gula Pasir Kristal Putih 1 kg",
+        "kategori": "Sembako",
+        "subclass": "BarangKonsumsi",
+        "harga_normal": 16500,
+        "harga_jual": 16500,
+        "stok": 40,
+        "info": "18-11-2027",
+        "status_jual": "LAYAK"
+      },
+      {
+        "no": 4,
+        "kode": "BRG12",
+        "nama": "Mie Instan Goreng Spesial 85 g",
+        "kategori": "Makanan Cepat Saji",
+        "subclass": "BarangKonsumsi",
+        "harga_normal": 3500,
+        "harga_jual": 3500,
+        "stok": 100,
+        "info": "01-11-2026",
+        "status_jual": "TIDAK LAYAK"
+      }
+    ],
+    "daftar_pelanggan": [
+      {
+        "no": 1,
+        "id": "PLG-01",
+        "nama": "Ibu Sari",
+        "tipe": "Reguler",
+        "no_member": "-",
+        "poin_awal": 0
+      },
+      {
+        "no": 2,
+        "id": "PLG-02",
+        "nama": "Pak Andi",
+        "tipe": "Member",
+        "no_member": "MBR-2026-01",
+        "poin_awal": 1200
+      },
+      {
+        "no": 3,
+        "id": "PLG-03",
+        "nama": "Mba Rina",
+        "tipe": "Member",
+        "no_member": "MBR-2026-02",
+        "poin_awal": 0
+      }
+    ]
+  },
+  "test_scenarios": [
+    {
+      "id": "TS-PRIMARY",
+      "stdin": "2\n1\n3\n3\n2\n0\n3\n500\n1000\n50000\n70000\n1\n3\n4\n2\n3\n8\nbrg06\n1\n0\n4\n25000\n0\n",
+      "required_substrings": [
+        "TRX261201-001",
+        "TRX261201-002",
+        "PoinTidakCukupException",
+        "PembayaranKurangException",
+        "BarangTidakLayakJualException",
+        "Rp 65.200",
+        "Rp 23.375",
+        "Rp 88.575"
+      ],
+      "expected_numbers": {
+        "session1_total_tagihan": 76200,
+        "session1_potongan_promo": 10000,
+        "session1_setelah_promo": 66200,
+        "session1_redeem_potongan": 1000,
+        "session1_nominal_diskon_trx": 11000,
+        "session1_total_akhir": 65200,
+        "session1_change": 4800,
+        "session1_poin_didapat": 652,
+        "pak_andi_saldo_akhir": 852,
+        "session2_total_tagihan": 25875,
+        "session2_potongan_promo": 2500,
+        "session2_total_akhir": 23375,
+        "session2_change": 1625,
+        "session2_poin_didapat": 233,
+        "mba_rina_saldo_akhir": 233,
+        "total_omset": 88575,
+        "stok_akhir": {
+          "BRG06": 26,
+          "BRG15": 67,
+          "BRG03": 38,
+          "BRG12": 100
+        }
+      },
+      "expected_receipts": [
+        "struk_TRX261201-001.txt",
+        "struk_TRX261201-002.txt"
+      ]
+    },
+    {
+      "id": "TS-DEFENSIVE",
+      "stdin": "abc\n99\n1\n0\n4\n8\nBRG99\n1\n99\n1\n1\n0\nabc\n99\n1\n-100\n10000\n14400\n0\n",
+      "required_substrings": [
+        "TRX261201-001",
+        "BarangTidakLayakJualException",
+        "StokTidakCukupException",
+        "PembayaranKurangException",
+        "Rp 14.400"
+      ],
+      "expected_numbers": {
+        "session1_total_tagihan": 14400,
+        "session1_potongan_promo": 0,
+        "session1_total_akhir": 14400,
+        "total_omset": 14400,
+        "stok_akhir": {
+          "BRG06": 29,
+          "BRG15": 70,
+          "BRG03": 40,
+          "BRG12": 100
+        }
+      },
+      "expected_receipts": [
+        "struk_TRX261201-001.txt"
+      ]
+    }
+  ],
+  "missing_code_mahasiswa": [
+    "TGS-3F20-01: Tambah atribut satuan_<NPM> + persistensi CSV + ekspansi 10 barang acak",
+    "TGS-3F20-02: Buat KodeSkuTidakValidException_<NPM> extends KasirException & lempar saat SKU tak ditemukan",
+    "TGS-3F20-03: Buat catatLogGalat_<NPM>(KasirException e) menulis append ke log_galat_<NPM>.txt di setiap catch",
+    "TGS-3F20-04: Watermarking biodata asli & uji 5 jenis exception"
+  ],
+  "master_items_dosen": [
+    {
+      "no": 1,
+      "kode": "BRG06",
+      "nama": "Kopi Bubuk Robusta Lampung 250 g",
+      "kategori": "Minuman",
+      "subclass": "BarangKonsumsi",
+      "harga_normal": 18000,
+      "harga_jual": 14400,
+      "stok": 30,
+      "info": "05-12-2026",
+      "status_jual": "DISKON 20%"
+    },
+    {
+      "no": 2,
+      "kode": "BRG15",
+      "nama": "Sabun Mandi Batang 85 g",
+      "kategori": "Perlengkapan Mandi",
+      "subclass": "BarangRumahTangga",
+      "harga_normal": 4500,
+      "harga_jual": 3825,
+      "stok": 70,
+      "info": "RUSAK_RINGAN",
+      "status_jual": "DISKON 15%"
+    },
+    {
+      "no": 3,
+      "kode": "BRG03",
+      "nama": "Gula Pasir Kristal Putih 1 kg",
+      "kategori": "Sembako",
+      "subclass": "BarangKonsumsi",
+      "harga_normal": 16500,
+      "harga_jual": 16500,
+      "stok": 40,
+      "info": "18-11-2027",
+      "status_jual": "LAYAK"
+    },
+    {
+      "no": 4,
+      "kode": "BRG12",
+      "nama": "Mie Instan Goreng Spesial 85 g",
+      "kategori": "Makanan Cepat Saji",
+      "subclass": "BarangKonsumsi",
+      "harga_normal": 3500,
+      "harga_jual": 3500,
+      "stok": 100,
+      "info": "01-11-2026",
+      "status_jual": "TIDAK LAYAK"
+    }
+  ]
+}
